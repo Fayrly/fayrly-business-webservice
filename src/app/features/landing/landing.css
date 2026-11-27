@@ -35,7 +35,7 @@
   isolation: isolate;
   overflow: hidden;
   min-height: 11rem;
-  padding: 3.5rem 2rem;
+  padding: 2rem;
   background: var(--color-mint-950);
   color: white;
 }
@@ -54,7 +54,7 @@
   inset: 0;
   z-index: -1;
   content: '';
-  background: linear-gradient(180deg, rgb(11 36 30 / 0.78), rgb(11 36 30 / 0.35) 42%, transparent 65%, rgb(11 36 30 / 0.8));
+  background: linear-gradient(180deg, rgb(11 36 30 / 0.55), rgb(11 36 30 / 0.2) 45%, rgb(11 36 30 / 0.85));
 }
 
 .feature-dialog-content {
@@ -69,96 +69,5 @@
 
   .feature-dialog-content {
     padding: 3.5rem 2rem 2.5rem;
-  }
-}
-
-.organizer-marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-}
-
-.organizer-track {
-  display: flex;
-  width: max-content;
-  animation: organizer-scroll 32s linear infinite;
-}
-
-.organizer-group {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 2.5rem;
-  padding-right: 2.5rem;
-}
-
-.organizer-item {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 9rem;
-  height: 6rem;
-}
-
-.organizer-logo {
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  max-height: 5rem;
-  object-fit: contain;
-  opacity: 0.65;
-}
-
-.organizer-logo-compact {
-  width: auto;
-  height: 5rem;
-}
-
-.organizer-marquee:hover .organizer-track,
-.organizer-marquee:focus-within .organizer-track {
-  animation-play-state: paused;
-}
-
-@keyframes organizer-scroll {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (min-width: 640px) {
-  .organizer-group {
-    gap: 4rem;
-    padding-right: 4rem;
-  }
-
-  .organizer-item {
-    width: 10rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .organizer-marquee {
-    mask-image: none;
-  }
-
-  .organizer-track {
-    width: 100%;
-    animation: none;
-  }
-
-  .organizer-group {
-    flex: 1;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.5rem;
-    padding-right: 0;
-  }
-
-  .organizer-group[aria-hidden='true'] {
-    display: none;
-  }
-
-  .organizer-item {
-    width: min(9rem, calc((100% - 1.5rem) / 2));
   }
 }
