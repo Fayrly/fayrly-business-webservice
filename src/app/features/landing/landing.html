@@ -1,348 +1,541 @@
-<div class="min-h-dvh bg-white">
-  <div class="mx-auto w-full max-w-7xl">
-    <header
-      class="flex items-center justify-between px-6 pt-7 sm:px-10 sm:pt-9"
-    >
-      <a routerLink="/" class="flex items-center gap-3" aria-label="Fayrly Penyelenggara">
-        <img src="/brandlogo-black.svg" alt="Fayrly" width="1193" height="432" class="h-10 w-auto" />
+<div class="min-h-dvh bg-canvas">
+  <header class="sticky top-0 z-40 border-b border-mint-100/70 bg-canvas/90 backdrop-blur">
+    <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+      <a routerLink="/" class="flex shrink-0 items-center gap-2" aria-label="Fayrly untuk Penyelenggara">
+        <img src="/brandlogo-black.svg" alt="Fayrly" width="1193" height="432" class="h-9 w-auto" />
       </a>
 
       <nav class="hidden items-center gap-8 md:flex" aria-label="Navigasi utama">
-        <a href="#fitur" class="text-sm font-medium text-slate-700 transition-colors hover:text-mint-800">Fitur</a>
-        <a href="#statistik" class="text-sm font-medium text-slate-700 transition-colors hover:text-mint-800">Statistik</a>
-        <a href="#cara-kerja" class="text-sm font-medium text-slate-700 transition-colors hover:text-mint-800">Cara Kerja</a>
-        <a href="#kontak" class="text-sm font-medium text-slate-700 transition-colors hover:text-mint-800">Kontak</a>
+        <a href="#event" class="text-sm font-medium text-mint-950/75 transition-colors hover:text-mint-800">Event</a>
+        <a href="#fitur" class="text-sm font-medium text-mint-950/75 transition-colors hover:text-mint-800">Fitur</a>
+        <a href="#cara-kerja" class="text-sm font-medium text-mint-950/75 transition-colors hover:text-mint-800">Cara Kerja</a>
+        <a href="#kontak" class="text-sm font-medium text-mint-950/75 transition-colors hover:text-mint-800">Kontak</a>
       </nav>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
         <a
           routerLink="/masuk"
-          class="hidden h-11 items-center justify-center rounded-full border-2 border-mint-950 px-7 text-sm font-semibold text-mint-950 transition-colors hover:bg-mint-950 hover:text-white sm:inline-flex"
+          class="hidden h-10 items-center justify-center rounded-full px-4 text-sm font-semibold text-mint-950 transition-colors hover:bg-mint-50 sm:inline-flex"
           >Masuk</a
+        >
+        <a
+          routerLink="/masuk"
+          class="inline-flex h-10 items-center justify-center rounded-full bg-mint-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-mint-800"
+          >Buat Event</a
         >
         <button
           type="button"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-mint-950 hover:bg-mint-50 md:hidden"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full text-mint-950 hover:bg-mint-50 md:hidden"
           [attr.aria-expanded]="menuOpen()"
-          aria-label="Buka menu"
+          [attr.aria-label]="menuOpen() ? 'Tutup menu' : 'Buka menu'"
           (click)="menuOpen.set(!menuOpen())"
         >
           <lucide-icon [name]="menuOpen() ? 'x' : 'menu'" class="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-    </header>
+    </div>
 
     @if (menuOpen()) {
-      <div class="mx-6 mt-3 rounded-2xl border border-slate-200 bg-white p-3 sm:mx-10 md:hidden">
-        <a
-          href="#fitur"
-          class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50"
-          (click)="closeMenu()"
-          >Fitur</a
-        >
-        <a
-          href="#statistik"
-          class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50"
-          (click)="closeMenu()"
-          >Statistik</a
-        >
-        <a
-          href="#cara-kerja"
-          class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50"
-          (click)="closeMenu()"
-          >Cara Kerja</a
-        >
-        <a
-          href="#kontak"
-          class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50"
-          (click)="closeMenu()"
-          >Kontak</a
-        >
-        <a
-          routerLink="/masuk"
-          class="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-mint-950 text-sm font-semibold text-white"
-          (click)="closeMenu()"
-          >Masuk / Buat Event</a
-        >
+      <div class="border-t border-mint-100 bg-canvas px-5 py-3 md:hidden">
+        <a href="#event" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50" (click)="closeMenu()">Event</a>
+        <a href="#fitur" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50" (click)="closeMenu()">Fitur</a>
+        <a href="#cara-kerja" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50" (click)="closeMenu()">Cara Kerja</a>
+        <a href="#kontak" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-mint-50" (click)="closeMenu()">Kontak</a>
+        <a routerLink="/masuk" class="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-mint-950 text-sm font-semibold text-white" (click)="closeMenu()">Masuk</a>
       </div>
     }
+  </header>
 
-    <main>
-      <section
-        class="grid min-w-0 grid-cols-1 items-center gap-10 px-6 pb-4 pt-8 sm:px-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6 md:pt-16 lg:gap-12 lg:pt-8"
+  <main>
+    <section class="relative overflow-hidden">
+      <div
+        class="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-mint-100/60 blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <div
+        class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-10 pt-12 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:pt-16"
       >
         <div class="min-w-0">
-          <h1
-            class="text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.12] tracking-tight text-mint-950"
-          >
-            Punya ide event? Wujudkan sekarang <span class="text-mint-700">dengan mudah</span>
+          <p class="inline-flex items-center gap-2 rounded-full border border-mint-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-mint-800">
+            <lucide-icon name="sparkles" class="h-3.5 w-3.5" aria-hidden="true" />
+            Fayrly untuk penyelenggara
+          </p>
+
+          <h1 class="mt-5 text-[clamp(2.3rem,4.6vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.03em] text-mint-950">
+            Hi, mau bikin<br />
+            <span class="text-mint-600">{{ heroWords[heroWordIndex()] }}</span>
           </h1>
 
-          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-5">
+          <p class="mt-5 max-w-lg text-base leading-relaxed text-slate-600">
+            Fayrly siap jadi solusi eventmu. Susun event, tayangkan tiket, dan pantau
+            performanya dalam satu dashboard.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <a
               routerLink="/masuk"
-              class="inline-flex min-h-12 items-center justify-center rounded-full bg-mint-950 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-mint-900"
+              class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-mint-950 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-mint-800"
             >
-              Mulai Buat Event
+              Buat Event Sekarang
+              <lucide-icon name="arrow-right" class="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#fitur"
-              class="text-sm font-semibold text-mint-950 underline decoration-mint-950/60 decoration-2 underline-offset-8 transition-colors hover:text-mint-700"
-              >Lihat semua fitur</a
+              class="text-sm font-semibold text-mint-950 underline decoration-mint-950/50 decoration-2 underline-offset-8 transition-colors hover:text-mint-700"
+              >Pelajari caranya</a
             >
           </div>
         </div>
 
-        <div class="relative mx-auto hidden aspect-square w-full min-w-0 max-w-[28rem] md:block" aria-label="Suasana event di Fayrly">
-          @if (covers().length) {
-            <img
-              [src]="covers()[0]"
-              alt="Suasana penonton event di Fayrly"
-              width="480" height="480"
-              class="absolute left-[14%] top-0 z-30 aspect-square w-[49%] rounded-full border-4 border-white object-cover shadow-card"
-            />
-            <img
-              [src]="covers()[1] || covers()[0]"
-              alt="Penampilan di panggung event"
-              width="480" height="480"
-              class="absolute left-[43%] top-[17%] z-20 aspect-square w-[47%] rounded-full border-4 border-white object-cover shadow-card"
-            />
-            <img
-              [src]="covers()[2] || covers()[0]"
-              alt="Kemeriahan event di Fayrly"
-              width="480" height="480"
-              class="absolute left-[4%] top-[37%] z-10 aspect-square w-[47%] rounded-full border-4 border-white object-cover shadow-card"
-            />
-            <img
-              [src]="covers()[3] || covers()[1] || covers()[0]"
-              alt="" aria-hidden="true"
-              width="480" height="480"
-              class="absolute left-[45%] top-[60%] z-40 aspect-square w-[30%] rounded-full border-4 border-white object-cover shadow-card"
-            />
-            <img
-              [src]="covers()[4] || covers()[2] || covers()[0]"
-              alt="" aria-hidden="true"
-              width="480" height="480"
-              class="absolute left-[26%] top-[70%] z-50 aspect-square w-[29%] rounded-full border-4 border-white object-cover shadow-card"
-            />
+        <div class="relative mx-auto grid w-full max-w-md grid-cols-2 gap-3 sm:gap-4" aria-hidden="true">
+          @for (image of heroImages(); track $index) {
+            <div
+              class="overflow-hidden rounded-3xl border border-white bg-mint-100 shadow-card"
+              [class.mt-8]="$index % 2 === 1"
+            >
+              <img [src]="image" alt="" width="480" height="600" class="aspect-[4/5] w-full object-cover" />
+            </div>
           }
         </div>
-      </section>
+      </div>
 
-      <section
-        id="statistik"
-        #statsSection
-        class="scroll-mt-10 px-6 pb-8 sm:px-10 lg:-mt-24 lg:pt-2"
-      >
-        <div class="stats-layout">
-          <div class="stats-composition">
-            <div class="stats-reviews">
-              <svg class="stats-shape" viewBox="0 0 436 430" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M78 97H316Q340 97 340 73V24Q340 0 364 0H412Q436 0 436 24V73Q436 97 412 97H358Q340 97 340 115V406Q340 430 316 430H78Q54 430 54 406V121Q54 97 78 97Z" fill="currentColor" />
-              </svg>
-              <a href="#fitur" class="stats-arrow" aria-label="Lihat semua fitur Fayrly">
-                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                  <path d="M10 38 38 10M12 10h26v26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-              <div class="stats-reviewers">
-                @for (name of reviewers(); track name; let i = $index) {
-                  <span class="stats-avatar" [ngClass]="avatarColor(i)" [attr.aria-label]="name">
-                    {{ initialOf(name) }}
-                  </span>
-                }
-                @if (extraReviewers() > 0) {
-                  <span class="stats-avatar bg-mint-950">+{{ extraReviewers() }}</span>
-                }
-              </div>
-              <div class="stats-review-copy">
-                <p class="stats-label">Total Ulasan</p>
-                <p class="stats-review-total">{{ displayed().reviews }}</p>
-              </div>
-            </div>
+      <div class="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <dl #statsSection class="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-mint-100 py-9 sm:grid-cols-4">
+          <div>
+            <dt class="text-sm text-slate-600">Event aktif</dt>
+            <dd class="mt-1 text-3xl font-bold tracking-tight text-mint-950 sm:text-4xl">{{ count(displayed().events) }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-slate-600">Kota di Indonesia</dt>
+            <dd class="mt-1 text-3xl font-bold tracking-tight text-mint-950 sm:text-4xl">{{ count(displayed().cities) }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-slate-600">Orang berminat hadir</dt>
+            <dd class="mt-1 text-3xl font-bold tracking-tight text-mint-950 sm:text-4xl">{{ count(displayed().going) }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-slate-600">Ulasan peserta</dt>
+            <dd class="mt-1 text-3xl font-bold tracking-tight text-mint-950 sm:text-4xl">{{ count(displayed().reviews) }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
 
-            <div class="stats-active">
-              <div class="stats-active-copy">
-                <p class="stats-total">{{ displayed().events }}</p>
-                <p class="stats-label">Event aktif<br />di Fayrly</p>
-              </div>
-            </div>
-
-            <div class="stats-going">
-              <svg class="stats-shape" viewBox="0 0 540 349" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M36 0H364Q400 0 400 36V74Q400 114 440 114H504Q540 114 540 150V329Q540 349 520 349H20Q0 349 0 329V36Q0 0 36 0Z" fill="currentColor" />
-              </svg>
-              <div class="stats-going-copy">
-                <p class="stats-total">{{ displayed().going }}</p>
-                <p class="stats-label">Berminat hadir<br />di {{ displayed().cities }} kota</p>
-              </div>
-            </div>
-
-            <div class="stats-badge" aria-hidden="true">
-              <svg class="stats-badge-text" viewBox="0 0 100 100">
-                <defs>
-                  <path id="landingBadgeCircle" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" />
-                </defs>
-                <text fill="currentColor" font-size="8.5">
-                  <textPath href="#landingBadgeCircle" textLength="232" lengthAdjust="spacing">mulai dari sini • bersama fayrly •</textPath>
-                </text>
-              </svg>
-              <svg class="stats-badge-star" viewBox="0 0 100 100">
-                @for (angle of [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]; track angle) {
-                  <path d="M50 50C46 34 43 9 50 9S54 34 50 50Z" fill="currentColor" [attr.transform]="'rotate(' + angle + ' 50 50)'" />
-                }
-              </svg>
-            </div>
+    <section id="event" class="scroll-mt-24 border-y border-mint-100 bg-mint-50/50 py-16">
+      <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 class="max-w-xl text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
+              Beragam jenis event, semua bisa pakai Fayrly.
+            </h2>
+            <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              Konser, kegiatan amal, sampai acara komunitas — semuanya punya tempat.
+            </p>
           </div>
 
-          <a
-            href="#fitur"
-            class="relative z-10 mb-12 hidden aspect-square w-32 shrink-0 flex-col items-center justify-center gap-1.5 rounded-full bg-mint-950 text-center text-white transition-transform hover:scale-105 lg:flex xl:w-36"
-            aria-label="Jelajahi fitur"
-          >
-            <span class="absolute -bottom-2 -left-1 h-7 w-7 rounded-full bg-mint-950" aria-hidden="true"></span>
-            <span class="px-7 text-sm font-semibold leading-snug">Jelajahi Fitur</span>
-            <lucide-icon name="arrow-up-right" class="h-5 w-5" aria-hidden="true" />
-          </a>
+          <div class="no-scrollbar flex shrink-0 gap-2 overflow-x-auto pb-1" role="group" aria-label="Saring jenis event">
+            @for (filter of filters; track filter.value) {
+              <button
+                type="button"
+                class="inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors"
+                [class]="
+                  showcaseFilter() === filter.value
+                    ? 'border-mint-950 bg-mint-950 text-white'
+                    : 'border-slate-300 bg-white text-slate-600 hover:border-mint-400 hover:text-mint-800'
+                "
+                [attr.aria-pressed]="showcaseFilter() === filter.value"
+                (click)="showcaseFilter.set(filter.value)"
+              >
+                {{ filter.label }}
+              </button>
+            }
+          </div>
         </div>
-      </section>
 
-      <section id="organizer" class="scroll-mt-10 px-6 py-8 sm:px-10" aria-labelledby="organizer-heading">
-        <div class="border-y border-slate-200 py-10 text-center sm:py-12">
-          <h2 id="organizer-heading" class="text-2xl font-bold tracking-tight text-mint-950 sm:text-3xl">
-            Klien Kami
-          </h2>
-          <div class="organizer-marquee mt-10" tabindex="0" role="region" aria-label="Logo organizer, fokus untuk menjeda animasi">
-            <div id="organizer-track" class="organizer-track">
-              @for (copy of [0, 1]; track copy) {
-                <ul class="organizer-group" [attr.aria-hidden]="copy === 1 ? 'true' : null" [attr.aria-label]="copy === 0 ? 'Organizer yang menggunakan Fayrly' : null">
-                  @for (organizer of organizers; track organizer.image) {
-                    <li class="organizer-item">
-                      <img [src]="'/organizers/' + organizer.image" [alt]="copy === 0 ? organizer.name : ''" [width]="organizer.width" [height]="organizer.height" class="organizer-logo" [class.organizer-logo-compact]="organizer.compact" />
-                    </li>
+        @if (showcase().length === 0) {
+          <p class="mt-10 rounded-2xl border border-dashed border-mint-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+            Belum ada event yang tayang untuk kategori ini.
+          </p>
+        } @else {
+          <div class="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+            @for (event of showcase(); track event.id) {
+              <article class="group w-60 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card sm:w-64">
+                <div class="relative aspect-[4/3] overflow-hidden bg-mint-100">
+                  @if (event.cover_image_url) {
+                    <img
+                      [src]="event.cover_image_url"
+                      alt=""
+                      loading="lazy"
+                      width="480"
+                      height="360"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  } @else {
+                    <div class="flex h-full items-center justify-center text-mint-600">
+                      <lucide-icon name="music" class="h-8 w-8" aria-hidden="true" />
+                    </div>
                   }
-                </ul>
-              }
-            </div>
-          </div>
-          <p class="mt-8 text-sm font-medium text-slate-600 sm:text-base">Dan <span class="font-semibold text-mint-700">50+</span> Lainnya</p>
-        </div>
-      </section>
-
-      <section id="fitur" class="feature-section scroll-mt-10 py-14" aria-labelledby="features-heading">
-        <h2 id="features-heading" class="mx-auto max-w-2xl px-6 text-center text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
-          Semua yang dibutuhkan<br class="hidden sm:block" /> untuk menggelar event.
-        </h2>
-        <div #featurePills class="feature-pills mx-auto max-w-lg space-y-3 px-3 py-10 md:hidden" role="group" aria-label="Pilihan fitur Fayrly">
-          @for (row of featureRows; track $index) {
-            <div class="feature-pill-row mx-auto flex w-max justify-center gap-2">
-              @for (feature of row; track feature.title) {
-                <button type="button" class="feature-pill inline-flex min-h-14 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-mint-200 px-3 font-semibold active:opacity-80" [attr.aria-label]="'Lihat fitur ' + feature.title" aria-haspopup="dialog" aria-controls="feature-dialog" (click)="openFeature(feature)">
-                  {{ feature.title }}
-                  <lucide-icon name="arrow-up-right" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </button>
-              }
-            </div>
-          }
-        </div>
-        <div class="feature-showcase hidden md:block">
-          <span class="feature-sticker feature-sticker-start" aria-hidden="true">Dari ide</span>
-          <span class="feature-sticker feature-sticker-end" aria-hidden="true">Jadi event</span>
-          <div class="feature-scroll" role="group" aria-label="Pilihan fitur Fayrly">
-            <div class="feature-deck">
-              @for (f of features; track f.title; let i = $index) {
-                <button type="button" class="feature-card" [attr.aria-label]="'Lihat fitur ' + f.title" aria-haspopup="dialog" aria-controls="feature-dialog" (click)="openFeature(f)">
-                  <img [src]="'/features/' + f.image" alt="" width="800" height="1100" class="feature-photo" loading="lazy" decoding="async" />
-                  <span class="flex justify-between text-[0.625rem] font-semibold" aria-hidden="true"><span>fayrly.</span><span>0{{ i + 1 }}</span></span>
-                  <span class="feature-card-title">{{ f.posterTitle }}</span>
-                  <span class="mt-auto flex items-center justify-between gap-1 text-[0.625rem] font-medium"><span>{{ f.title }}</span><lucide-icon name="arrow-up-right" class="h-4 w-4 shrink-0" aria-hidden="true" /></span>
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-        <div class="mx-auto max-w-lg px-6 text-center">
-          <p class="text-sm leading-relaxed text-slate-600 sm:text-base">Dari persiapan sampai evaluasi, semua ada di sini. Klik kartu untuk melihat fitur lebih dekat.</p>
-          <p class="mt-2 hidden text-xs text-mint-700 md:block lg:hidden">Geser untuk menjelajahi semua fitur</p>
-          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
-            <a routerLink="/masuk" class="inline-flex min-h-12 items-center justify-center rounded-full bg-mint-950 px-6 py-3 text-sm font-semibold text-white hover:bg-mint-800">Mulai Buat Event</a>
-            <a href="#cara-kerja" class="text-sm font-semibold text-mint-950 underline underline-offset-4">Cara kerjanya</a>
-          </div>
-        </div>
-      </section>
-
-      <dialog #featureDialog id="feature-dialog" class="feature-dialog" aria-labelledby="feature-dialog-title" aria-describedby="feature-dialog-description" (click)="closeFeatureOnBackdrop($event)" (close)="onFeatureClosed()">
-        <button type="button" class="feature-dialog-close absolute right-3 top-3 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white text-mint-950 hover:bg-mint-50" aria-label="Tutup detail fitur" autofocus (click)="closeFeature()"><lucide-icon name="x" class="h-5 w-5" aria-hidden="true" /></button>
-        @if (selectedFeature(); as feature) {
-          <div class="feature-dialog-art hidden md:block" aria-hidden="true">
-            <img [src]="'/features/' + feature.image" alt="" width="800" height="1100" class="feature-photo" />
-            <span class="block text-[2rem] font-bold leading-[1.1] tracking-[-0.04em]">{{ feature.posterTitle }}</span>
-          </div>
-          <div class="feature-dialog-content">
-            <p class="text-xs font-semibold uppercase tracking-widest text-mint-700">Kenali fitur Fayrly</p>
-            <h2 id="feature-dialog-title" class="mt-3 text-2xl font-bold leading-tight tracking-tight text-mint-950 sm:text-3xl">{{ feature.title }}</h2>
-            <p id="feature-dialog-description" class="mt-4 text-sm leading-relaxed text-slate-600">{{ feature.desc }}</p>
-            <ul class="mt-6 space-y-4">
-              @for (detail of feature.details; track detail) {
-                <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-700"><lucide-icon name="check" class="mt-1 h-4 w-4 text-mint-700" aria-hidden="true" /><span>{{ detail }}</span></li>
-              }
-            </ul>
-            <a routerLink="/masuk" class="mt-8 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-mint-950 px-6 py-3 text-sm font-semibold text-white hover:bg-mint-800" (click)="closeFeature()">Mulai Buat Event<lucide-icon name="arrow-up-right" class="h-4 w-4" aria-hidden="true" /></a>
+                </div>
+                <div class="p-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-mint-700">{{ typeLabel(event.type) }}</p>
+                  <h3 class="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-mint-950">{{ event.title }}</h3>
+                  @if (event.organizer_name) {
+                    <p class="mt-1 truncate text-xs text-slate-500">{{ event.organizer_name }}</p>
+                  }
+                  <p class="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
+                    <lucide-icon name="calendar-days" class="h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden="true" />
+                    <span class="truncate">{{ eventDate(event) }}</span>
+                  </p>
+                  @if (event.city) {
+                    <p class="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                      <lucide-icon name="map-pin" class="h-3.5 w-3.5 shrink-0 text-crimson-500" aria-hidden="true" />
+                      <span class="truncate">{{ event.city }}</span>
+                    </p>
+                  }
+                  @if (event.going_count > 0) {
+                    <p class="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                      <lucide-icon name="users" class="h-3.5 w-3.5 shrink-0 text-mint-700" aria-hidden="true" />
+                      {{ count(event.going_count) }} orang tertarik
+                    </p>
+                  }
+                </div>
+              </article>
+            }
           </div>
         }
-      </dialog>
+      </div>
+    </section>
 
-      <section id="cara-kerja" class="scroll-mt-10 px-6 pb-14 sm:px-10">
-        <div class="max-w-2xl">
-          <h2 class="mt-3 text-3xl font-bold tracking-tight text-mint-950 sm:text-4xl">
-            Mulai dalam tiga langkah
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-center">
+        <div>
+          <h2 class="max-w-lg text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
+            Hitung perkiraan pendapatan event kamu
           </h2>
-        </div>
-
-        <div class="mt-10 grid gap-4 md:grid-cols-3">
-          @for (s of steps; track s.no) {
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card">
-              <span class="text-4xl font-bold text-mint-200">{{ s.no }}</span>
-              <h3 class="mt-4 text-base font-semibold text-mint-950">{{ s.title }}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ s.desc }}</p>
-            </div>
-          }
-        </div>
-      </section>
-
-      <section class="px-6 pb-14 sm:px-10">
-        <div class="rounded-[2.5rem] bg-mint-950 px-6 py-14 text-center text-white sm:px-12">
-          <h2 class="mx-auto max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">
-            Siap menggelar event pertamamu?
-          </h2>
-          <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mint-100 sm:text-base">
-            Bergabung dengan penyelenggara lain dan tayangkan eventmu di Fayrly hari ini.
+          <p class="mt-2 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+            Rencanakan event lebih mantap. Atur harga dan jumlah tiket untuk melihat potensi
+            penjualanmu.
           </p>
+
+          <div class="mt-8 grid gap-5 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Harga tiket (Rp)</span>
+              <input
+                type="number"
+                min="0"
+                step="5000"
+                inputmode="numeric"
+                [value]="calcPrice()"
+                (input)="onCalcPrice($event)"
+                class="field mt-2"
+              />
+            </label>
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Jumlah tiket</span>
+              <input
+                type="number"
+                min="0"
+                step="10"
+                inputmode="numeric"
+                [value]="calcQty()"
+                (input)="onCalcQty($event)"
+                class="field mt-2"
+              />
+            </label>
+          </div>
+
+          <p class="mt-4 text-xs leading-relaxed text-slate-500">
+            Estimasi belum termasuk biaya layanan payment gateway dan pajak.
+          </p>
+        </div>
+
+        <div class="rounded-[2rem] bg-mint-950 p-7 text-white sm:p-9">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-mint-200">Total penjualan</p>
+          <p class="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">{{ money(calcTotal()) }}</p>
+          <dl class="mt-8 space-y-3 border-t border-white/15 pt-5 text-sm">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-mint-100">Harga tiket</dt>
+              <dd class="font-semibold">{{ money(calcPrice()) }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-mint-100">Jumlah tiket</dt>
+              <dd class="font-semibold">{{ count(calcQty()) }}</dd>
+            </div>
+          </dl>
           <a
             routerLink="/masuk"
-            class="mt-8 inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-mint-950 transition-colors hover:bg-mint-50 sm:px-8"
+            class="mt-8 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-mint-950 transition-colors hover:bg-mint-50"
           >
-            Buat Event Sekarang
+            Mulai jual tiket
             <lucide-icon name="arrow-right" class="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <footer id="kontak" class="scroll-mt-10 border-t border-slate-200">
-      <div
-        class="flex flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row sm:px-10"
-      >
-        <div class="flex items-center gap-3">
-          <img src="/brandlogo-black.svg" alt="Fayrly" width="1193" height="432" class="h-8 w-auto shrink-0" />
-          <span class="text-sm font-semibold text-slate-900">untuk Penyelenggara</span>
+    <section id="klien" class="scroll-mt-24 border-t border-mint-100 py-14">
+      <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <h2 class="text-center text-2xl font-bold tracking-tight text-mint-950 sm:text-3xl">
+          Mereka sudah sukses bikin event keren di Fayrly
+        </h2>
+        <div class="organizer-marquee mt-10" tabindex="0" role="region" aria-label="Logo organizer, fokus untuk menjeda animasi">
+          <div id="organizer-track" class="organizer-track">
+            @for (copy of [0, 1]; track copy) {
+              <ul class="organizer-group" [attr.aria-hidden]="copy === 1 ? 'true' : null" [attr.aria-label]="copy === 0 ? 'Organizer yang menggunakan Fayrly' : null">
+                @for (organizer of organizers; track organizer.image) {
+                  <li class="organizer-item">
+                    <img
+                      [src]="'/organizers/' + organizer.image"
+                      [alt]="copy === 0 ? organizer.name : ''"
+                      [width]="organizer.width"
+                      [height]="organizer.height"
+                      class="organizer-logo"
+                      [class.organizer-logo-compact]="organizer.compact"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+          </div>
         </div>
-        <p class="flex items-center gap-1.5 text-xs text-slate-500">
+        <p class="mt-8 text-center text-sm font-medium text-slate-600 sm:text-base">
+          Dan <span class="font-semibold text-mint-700">50+</span> lainnya
+        </p>
+      </div>
+    </section>
+
+    <section id="fitur" class="scroll-mt-24 border-t border-mint-100 bg-mint-50/50 py-16 sm:py-20">
+      <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <div class="max-w-2xl">
+          <h2 class="text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
+            Tingkatkan event dengan fitur unggulan
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+            Dari persiapan sampai evaluasi, semua ada di satu dashboard. Klik kartu untuk
+            melihat fitur lebih dekat.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          @for (feature of features; track feature.title) {
+            <button
+              type="button"
+              class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
+              [attr.aria-label]="'Lihat fitur ' + feature.title"
+              aria-haspopup="dialog"
+              aria-controls="feature-dialog"
+              (click)="openFeature(feature)"
+            >
+              <img
+                [src]="'/features/' + feature.image"
+                alt=""
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/3] w-full object-cover"
+              />
+              <span class="flex flex-1 flex-col p-4">
+                <span class="text-base font-semibold text-mint-950">{{ feature.title }}</span>
+                <span class="mt-1 text-xs leading-relaxed text-slate-500">{{ feature.desc }}</span>
+                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-mint-700 transition-colors group-hover:text-mint-900">
+                  Baca selengkapnya
+                  <lucide-icon name="arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </span>
+            </button>
+          }
+        </div>
+
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            routerLink="/masuk"
+            class="inline-flex min-h-12 items-center justify-center rounded-full bg-mint-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-mint-800"
+            >Mulai Buat Event</a
+          >
+          <a href="#cara-kerja" class="text-sm font-semibold text-mint-950 underline underline-offset-4"
+            >Cara kerjanya</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <dialog
+      #featureDialog
+      id="feature-dialog"
+      class="feature-dialog"
+      aria-labelledby="feature-dialog-title"
+      aria-describedby="feature-dialog-description"
+      (click)="closeFeatureOnBackdrop($event)"
+      (close)="onFeatureClosed()"
+    >
+      <button
+        type="button"
+        class="feature-dialog-close absolute right-3 top-3 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white text-mint-950 hover:bg-mint-50"
+        aria-label="Tutup detail fitur"
+        autofocus
+        (click)="closeFeature()"
+      >
+        <lucide-icon name="x" class="h-5 w-5" aria-hidden="true" />
+      </button>
+      @if (selectedFeature(); as feature) {
+        <div class="feature-dialog-art hidden md:block" aria-hidden="true">
+          <img [src]="'/features/' + feature.image" alt="" width="800" height="1100" class="feature-photo" />
+          <span class="block text-[2rem] font-bold leading-[1.1] tracking-[-0.04em]">{{ feature.posterTitle }}</span>
+        </div>
+        <div class="feature-dialog-content">
+          <p class="text-xs font-semibold uppercase tracking-widest text-mint-700">Kenali fitur Fayrly</p>
+          <h2 id="feature-dialog-title" class="mt-3 text-2xl font-bold leading-tight tracking-tight text-mint-950 sm:text-3xl">
+            {{ feature.title }}
+          </h2>
+          <p id="feature-dialog-description" class="mt-4 text-sm leading-relaxed text-slate-600">
+            {{ feature.desc }}
+          </p>
+          <ul class="mt-6 space-y-4">
+            @for (detail of feature.details; track detail) {
+              <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
+                <lucide-icon name="check" class="mt-1 h-4 w-4 text-mint-700" aria-hidden="true" />
+                <span>{{ detail }}</span>
+              </li>
+            }
+          </ul>
+          <a
+            routerLink="/masuk"
+            class="mt-8 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-mint-950 px-6 py-3 text-sm font-semibold text-white hover:bg-mint-800"
+            (click)="closeFeature()"
+            >Mulai Buat Event
+            <lucide-icon name="arrow-up-right" class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      }
+    </dialog>
+
+    @if (testimonials().length > 0) {
+      <section class="border-t border-mint-100 py-16 sm:py-20">
+        <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
+          <div class="max-w-2xl">
+            <h2 class="text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
+              Bareng Fayrly, event mereka jadi lebih berkesan
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Cerita nyata dari peserta yang hadir lewat Fayrly.
+            </p>
+          </div>
+
+          <div class="mt-10 grid gap-4 md:grid-cols-3">
+            @for (review of testimonials(); track review.id; let i = $index) {
+              <figure class="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+                <div class="flex items-center gap-0.5" [attr.aria-label]="'Rating ' + review.rating + ' dari 5'">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <lucide-icon
+                      name="star"
+                      class="h-4 w-4"
+                      [class.fill-amber-400]="star <= review.rating"
+                      [class.text-amber-400]="star <= review.rating"
+                      [class.text-slate-200]="star > review.rating"
+                      aria-hidden="true"
+                    />
+                  }
+                </div>
+                <blockquote class="mt-4 line-clamp-6 text-sm leading-relaxed text-slate-700">
+                  “{{ review.body }}”
+                </blockquote>
+                <figcaption class="mt-auto flex items-center gap-3 pt-6">
+                  <span
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                    [class]="avatarColor(i)"
+                    aria-hidden="true"
+                  >
+                    {{ initialOf(review.user_name) }}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-mint-950">{{ review.user_name }}</span>
+                    <span class="block truncate text-xs text-slate-400">{{ review.event_title }}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <section id="cara-kerja" class="scroll-mt-24 border-t border-mint-100 py-16 sm:py-20">
+      <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <h2 class="max-w-xl text-3xl font-bold leading-tight tracking-tight text-mint-950 sm:text-4xl">
+          Mulai dalam tiga langkah
+        </h2>
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+          @for (step of steps; track step.no) {
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card">
+              <span class="text-4xl font-bold text-mint-200">{{ step.no }}</span>
+              <h3 class="mt-4 text-base font-semibold text-mint-950">{{ step.title }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ step.desc }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="px-5 pb-16 sm:px-8">
+      <div class="mx-auto max-w-7xl rounded-[2.5rem] bg-mint-950 px-6 py-14 text-center text-white sm:px-12">
+        <h2 class="mx-auto max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">
+          Mau mulai jadi event creator di Fayrly?
+        </h2>
+        <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mint-100 sm:text-base">
+          Bergabung dengan penyelenggara lain dan tayangkan eventmu hari ini.
+        </p>
+        <a
+          routerLink="/masuk"
+          class="mt-8 inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-mint-950 transition-colors hover:bg-mint-50 sm:px-8"
+        >
+          Buat Event Sekarang
+          <lucide-icon name="arrow-right" class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="kontak" class="scroll-mt-24 border-t border-slate-200 bg-white">
+    <div class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <img src="/brandlogo-black.svg" alt="Fayrly" width="1193" height="432" class="h-9 w-auto" />
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
+          Platform ticketing dan manajemen event untuk penyelenggara di Indonesia.
+        </p>
+        <p class="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
           Dibuat dengan
           <lucide-icon name="heart" class="h-3.5 w-3.5 text-crimson-500" aria-hidden="true" />
           di Indonesia
         </p>
       </div>
-    </footer>
-  </div>
+
+      <nav aria-label="Navigasi footer">
+        <h2 class="text-sm font-semibold text-mint-950">Jelajahi</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
+          <li><a href="#event" class="hover:text-mint-800">Event</a></li>
+          <li><a href="#fitur" class="hover:text-mint-800">Fitur</a></li>
+          <li><a href="#cara-kerja" class="hover:text-mint-800">Cara Kerja</a></li>
+          <li><a href="#klien" class="hover:text-mint-800">Klien</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Navigasi akun">
+        <h2 class="text-sm font-semibold text-mint-950">Untuk penyelenggara</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
+          <li><a routerLink="/masuk" class="hover:text-mint-800">Masuk</a></li>
+          <li><a routerLink="/masuk" class="hover:text-mint-800">Buat event</a></li>
+          <li><a routerLink="/lupa-password" class="hover:text-mint-800">Lupa kata sandi</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="border-t border-slate-100">
+      <div class="mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>© 2026 Fayrly. Seluruh hak cipta dilindungi.</p>
+        <p>Fayrly untuk Penyelenggara</p>
+      </div>
+    </div>
+  </footer>
 </div>
