@@ -19,19 +19,22 @@ import { Event as EventModel, EventType } from '../../core/models/event.model';
 import { Review } from '../../core/models/review.model';
 import { formatEventDate } from '../../core/util/format';
 
+type FeatureTint = 'mint' | 'amber' | 'crimson' | 'sky';
+
 interface FeatureCard {
   image: string;
   title: string;
   desc: string;
   posterTitle: string;
   details: string[];
+  tint: FeatureTint;
+  wide?: boolean;
+  payments?: boolean;
 }
 
 interface StatTargets {
+  creators: number;
   events: number;
-  cities: number;
-  going: number;
-  reviews: number;
 }
 
 type ShowcaseFilter = 'all' | EventType;
@@ -39,11 +42,20 @@ type ShowcaseFilter = 'all' | EventType;
 const COUNT_UP_MS = 900;
 const HERO_WORD_MS = 2600;
 const AVATAR_COLORS = ['bg-mint-700', 'bg-crimson-500', 'bg-mint-500', 'bg-mint-900'];
+const SERVICE_FEE_RATE = 0.035;
+const MIN_SERVICE_FEE = 500000;
 const TYPE_LABEL: Record<EventType, string> = {
   concert: 'Konser',
   charity: 'Amal',
   community: 'Komunitas',
 };
+const TINT_CLASS: Record<FeatureTint, string> = {
+  mint: 'bg-mint-50',
+  amber: 'bg-amber-50',
+  crimson: 'bg-crimson-50',
+  sky: 'bg-sky-50',
+};
+const PAYMENT_METHODS = ['BCA', 'BNI', 'BRI', 'Mandiri', 'Permata', 'QRIS', 'GoPay'];
 
 const rupiahFormat = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -62,6 +74,8 @@ const FEATURES: FeatureCard[] = [
       'Pantau event aktif, draf, kapasitas terjadwal, rating, dan jumlah ulasan.',
       'Temukan pengingat draf, agenda tujuh hari ke depan, dan laporan yang menunggu tinjauan.',
     ],
+    tint: 'mint',
+    wide: true,
   },
   {
     image: 'events.jpg',
@@ -72,6 +86,7 @@ const FEATURES: FeatureCard[] = [
       'Cari event berdasarkan judul dan saring katalog berdasarkan status.',
       'Terbitkan, mulai, selesaikan, atau batalkan event sesuai status dan izin akun.',
     ],
+    tint: 'amber',
   },
   {
     image: 'create.jpg',
@@ -82,6 +97,7 @@ const FEATURES: FeatureCard[] = [
       'Lengkapi sampul, deskripsi, lokasi, jadwal, kapasitas, dan rentang harga tiket.',
       'Periksa pratinjau sebelum menyimpan draf atau menerbitkan event.',
     ],
+    tint: 'mint',
   },
   {
     image: 'schedule.jpg',
@@ -92,6 +108,7 @@ const FEATURES: FeatureCard[] = [
       'Jelajahi agenda bulanan dalam WIB, dengan filter mendatang, sudah lewat, atau semua.',
       'Pantau jumlah event dalam tujuh dan 30 hari ke depan.',
     ],
+    tint: 'sky',
   },
   {
     image: 'tickets.jpg',
@@ -100,8 +117,22 @@ const FEATURES: FeatureCard[] = [
     desc: 'Pantau harga event dan tentukan pilihan yang sesuai untuk audiensmu.',
     details: [
       'Lihat ringkasan event gratis dan berbayar beserta harga terendah dan tertinggi.',
-      'Ubah harga melalui langkah Tiket pada formulir event. Pengelolaan promo dan voucher belum tersedia.',
+      'Ubah harga melalui langkah Tiket pada formulir event.',
     ],
+    tint: 'crimson',
+  },
+  {
+    image: 'tickets.jpg',
+    title: 'Beragam Metode Pembayaran',
+    posterTitle: 'Pembayaran yang mudah.',
+    desc: 'Virtual account bank, QRIS, dan e-wallet untuk memudahkan pembeli.',
+    details: [
+      'Pembeli bisa memilih BCA, BNI, BRI, Mandiri, atau Permata Virtual Account.',
+      'QRIS dan GoPay tersedia untuk pembayaran instan lewat Midtrans.',
+    ],
+    tint: 'amber',
+    wide: true,
+    payments: true,
   },
   {
     image: 'reviews.jpg',
@@ -112,6 +143,7 @@ const FEATURES: FeatureCard[] = [
       'Lihat rating rata-rata dan jumlah ulasan pada event yang dipilih.',
       'Baca komentar, rating, tanggal, dan foto yang dibagikan peserta.',
     ],
+    tint: 'sky',
   },
   {
     image: 'reports.jpg',
@@ -122,6 +154,7 @@ const FEATURES: FeatureCard[] = [
       'Buat draf laporan dengan periode, ringkasan, dan metrik kegiatan.',
       'Kirim laporan untuk ditinjau; persetujuan atau penolakan mengikuti izin peninjau.',
     ],
+    tint: 'mint',
   },
   {
     image: 'security.jpg',
@@ -132,24 +165,8 @@ const FEATURES: FeatureCard[] = [
       'Lihat profil, status akun, peran, serta daftar izin yang dimiliki.',
       'Ubah kata sandi dan keluar dari dashboard dengan mudah.',
     ],
-  },
-];
-
-const STEPS = [
-  {
-    no: '01',
-    title: 'Daftar & masuk',
-    desc: 'Buat akun penyelenggara dan masuk ke dashboard Fayrly.',
-  },
-  {
-    no: '02',
-    title: 'Buat event pertamamu',
-    desc: 'Isi detail event: sampul, lokasi, jadwal, kapasitas, dan harga.',
-  },
-  {
-    no: '03',
-    title: 'Terbitkan & pantau',
-    desc: 'Event tayang ke publik dan statistiknya terpantau langsung.',
+    tint: 'amber',
+    wide: true,
   },
 ];
 
@@ -170,6 +187,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
 
   @ViewChild('statsSection') private statsSection?: ElementRef<HTMLElement>;
   @ViewChild('featureDialog') private featureDialog!: ElementRef<HTMLDialogElement>;
+  @ViewChild('showcaseTrack') private showcaseTrack?: ElementRef<HTMLElement>;
+  @ViewChild('priceInput') private priceInput?: ElementRef<HTMLInputElement>;
 
   protected readonly events = signal<EventModel[]>([]);
   protected readonly reviews = signal<Review[]>([]);
@@ -177,11 +196,11 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   protected readonly menuOpen = signal(false);
   protected readonly heroWordIndex = signal(0);
   protected readonly showcaseFilter = signal<ShowcaseFilter>('all');
-  protected readonly calcPrice = signal(75000);
+  protected readonly calcPrice = signal(50000);
   protected readonly calcQty = signal(100);
 
-  protected readonly targets = signal<StatTargets>({ events: 0, cities: 0, going: 0, reviews: 0 });
-  protected readonly displayed = signal<StatTargets>({ events: 0, cities: 0, going: 0, reviews: 0 });
+  protected readonly targets = signal<StatTargets>({ creators: 0, events: 0 });
+  protected readonly displayed = signal<StatTargets>({ creators: 0, events: 0 });
 
   protected readonly heroWords = [
     'konser musik?',
@@ -201,7 +220,7 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   ];
 
   protected readonly features = FEATURES;
-  protected readonly steps = STEPS;
+  protected readonly paymentMethods = PAYMENT_METHODS;
 
   protected readonly filters: { value: ShowcaseFilter; label: string }[] = [
     { value: 'all', label: 'Semua' },
@@ -220,17 +239,23 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     const filter = this.showcaseFilter();
     const list = this.liveEvents();
     const filtered = filter === 'all' ? list : list.filter((event) => event.type === filter);
-    return filtered.slice(0, 10);
+    return filtered.slice(0, 12);
   });
+
+  protected readonly eventTicker = computed(() =>
+    this.liveEvents()
+      .slice(0, 5)
+      .map((event) => event.title),
+  );
 
   protected readonly heroImages = computed(() => {
     const covers = this.liveEvents()
       .map((event) => event.cover_image_url)
       .filter((url): url is string => Boolean(url))
-      .slice(0, 4);
+      .slice(0, 2);
     const images = [...covers];
     for (const feature of FEATURES) {
-      if (images.length >= 4) break;
+      if (images.length >= 2) break;
       images.push(`/features/${feature.image}`);
     }
     return images;
@@ -245,6 +270,14 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   protected readonly calcTotal = computed(
     () => Math.max(0, this.calcPrice()) * Math.max(0, this.calcQty()),
   );
+
+  protected readonly calcFee = computed(() => {
+    const total = this.calcTotal();
+    if (total <= 0) return 0;
+    return Math.min(total, Math.max(Math.round(total * SERVICE_FEE_RATE), MIN_SERVICE_FEE));
+  });
+
+  protected readonly calcIncome = computed(() => this.calcTotal() - this.calcFee());
 
   private dataReady = false;
   private sectionVisible = false;
@@ -262,10 +295,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
           (event) => event.status === 'published' || event.status === 'ongoing',
         );
         this.targets.set({
+          creators: new Set(live.map((event) => event.organizer_name).filter(Boolean)).size,
           events: live.length,
-          cities: new Set(live.map((event) => event.city).filter(Boolean)).size,
-          going: live.reduce((sum, event) => sum + (event.going_count || 0), 0),
-          reviews: reviews.pagination.total,
         });
         this.dataReady = true;
         this.maybeAnimate();
@@ -314,6 +345,10 @@ export class LandingPage implements AfterViewInit, OnDestroy {
     return formatEventDate(event.starts_at);
   }
 
+  protected tintClass(tint: FeatureTint): string {
+    return TINT_CLASS[tint];
+  }
+
   protected money(value: number): string {
     return rupiahFormat.format(value);
   }
@@ -328,6 +363,20 @@ export class LandingPage implements AfterViewInit, OnDestroy {
 
   protected initialOf(name: string): string {
     return name.trim().charAt(0).toUpperCase() || '?';
+  }
+
+  protected selectCategory(filter: ShowcaseFilter): void {
+    this.showcaseFilter.set(filter);
+    this.showcaseTrack?.nativeElement.scrollTo({ left: 0 });
+  }
+
+  protected scrollShowcase(direction: -1 | 1): void {
+    this.showcaseTrack?.nativeElement.scrollBy({ left: direction * 300, behavior: 'smooth' });
+  }
+
+  protected focusCalculator(): void {
+    this.priceInput?.nativeElement.focus();
+    this.priceInput?.nativeElement.select();
   }
 
   protected onCalcPrice(event: Event): void {
@@ -388,10 +437,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
       const progress = Math.min(1, (now - start) / COUNT_UP_MS);
       const eased = 1 - Math.pow(1 - progress, 3);
       this.displayed.set({
+        creators: Math.round(target.creators * eased),
         events: Math.round(target.events * eased),
-        cities: Math.round(target.cities * eased),
-        going: Math.round(target.going * eased),
-        reviews: Math.round(target.reviews * eased),
       });
       if (progress < 1) requestAnimationFrame(tick);
     };
