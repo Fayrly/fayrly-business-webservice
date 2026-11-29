@@ -31,10 +31,14 @@ export const HERO_POSTERS = [
 export const CITIES = ['Jakarta', 'Bandung', 'Bali', 'Surabaya'];
 
 export const CONCERT_MOMENTS = [
-  { image: '/assets/decorations/poster-01.jpeg', title: 'BEYOND — Omega X Asia Tour, Jakarta' },
-  { image: '/assets/decorations/poster-02.jpeg', title: 'Kopling Festival, Jakarta' },
-  { image: '/assets/decorations/poster-03.jpeg', title: 'Jakarta Fair Music Concert' },
-  { image: '/assets/decorations/poster-04.webp', title: 'Surabaya Music Festival' },
+  { image: '/assets/moments/concert-crowd.jpg', title: 'Konser indoor — riuh penonton dari barisan belakang' },
+  { image: '/assets/moments/marathon-city.jpg', title: 'City marathon — ribuan pelari ambil alih jalan kota' },
+  { image: '/assets/moments/festival-lights.jpg', title: 'Festival malam — beam light dan tangan penonton' },
+  { image: '/assets/moments/race-bibs.jpg', title: 'Race day — nomor dada terpasang, kaki nggak berhenti' },
+  { image: '/assets/moments/stage-mics.jpg', title: 'Soundcheck — mic dan gitar sebelum pintu dibuka' },
+  { image: '/assets/moments/park-run.jpg', title: 'Fun run komunitas — lari santai bareng tetangga' },
+  { image: '/assets/moments/festival-stage.jpg', title: 'Panggung utama festival saat senja' },
+  { image: '/assets/moments/festival-bokeh.jpg', title: 'Encore — bokeh lampu dan singalong terakhir' },
 ];
 
 export const POPULAR_EVENTS = [
