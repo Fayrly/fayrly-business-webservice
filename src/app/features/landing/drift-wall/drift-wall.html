@@ -1,0 +1,43 @@
+<div
+  #container
+  class="drift-wall"
+  [class.drift-wall--reduced]="reduced()"
+  [style.--dw-tile-w]="tileWidth() + 'px'"
+  [style.--dw-tile-h]="tileHeight() + 'px'"
+  [style.--dw-gap]="gap() + 'px'"
+  [style.--dw-radius]="radius() + 'px'"
+  [style.--dw-perspective]="perspective() + 'px'"
+  [style.--dw-lift]="lift() + 'px'"
+  [style.--dw-dim]="dim()"
+  [style.--dw-gray]="grayscale() ? 1 : 0"
+  [style.--dw-overlay]="overlayColor()"
+  [style.--dw-edge]="(1 - fade()) * 100 + '%'"
+  (pointermove)="onPointerMove($event)"
+  (pointerenter)="onPointerEnter()"
+  (pointerleave)="onPointerLeave()"
+  role="group"
+  [attr.aria-label]="label()"
+>
+  <div #plane class="drift-wall__plane">
+    @for (tiles of wallColumns(); track $index; let c = $index) {
+      <div class="drift-wall__col">
+        <div #track class="drift-wall__track">
+          @for (tile of tiles; track tile.id) {
+            <div
+              class="drift-wall__tile"
+              [class.is-active]="activeId() === tile.id"
+              [attr.aria-label]="tile.title || null"
+              role="img"
+              (pointerenter)="activate(tile.id, c)"
+            >
+              <span class="drift-wall__inner">
+                <img [src]="tile.image" [alt]="tile.title || ''" loading="lazy" decoding="async" draggable="false" />
+                <span class="drift-wall__overlay" aria-hidden="true"></span>
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
