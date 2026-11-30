@@ -11,6 +11,7 @@ import {
   HERO_POSTERS,
   HERO_WORDS,
   LEGAL_LINKS,
+  ORGANIZERS,
   POPULAR_EVENTS,
   SHOWCASE_EVENTS,
   UPCOMING_MAJOR_EVENTS,
@@ -36,6 +37,8 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   protected readonly showcaseIndex = signal(2);
   protected readonly majorEvents = UPCOMING_MAJOR_EVENTS;
   protected readonly communities = COMMUNITIES;
+  protected readonly organizers = ORGANIZERS;
+  protected readonly organizersReverse = [...ORGANIZERS].reverse();
   protected readonly categories = CATEGORIES;
   protected readonly footerLinks = FOOTER_LINKS;
   protected readonly legalLinks = LEGAL_LINKS;
