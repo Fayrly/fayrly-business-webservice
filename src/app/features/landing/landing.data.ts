@@ -46,14 +46,6 @@ export const POPULAR_EVENTS = [
   { title: 'The Reading Room: Bring a Book, Find a Friend', date: 'Dec 12, 11:00 AM', theme: 'popular-reading', label: 'THE READING ROOM', note: 'A LITTLE SPACE TO GET LOST' },
 ];
 
-export const SHOWCASE_EVENTS = [
-  { title: 'Kajian Khulashah', organizer: 'Majelis Ilmu', visitors: 's/d 2.000 orang', type: 'Religi & Spiritualitas', image: '/assets/decorations/poster-01.jpeg', color: '#34312f' },
-  { title: 'Life Is a Dance Tour', organizer: 'SHINE', visitors: 's/d 8.000 orang', type: 'Musik', image: '/assets/decorations/poster-02.jpeg', color: '#d8b357' },
-  { title: 'Konser Maher Zain', organizer: 'INTERNUSA', visitors: 's/d 5.000 orang', type: 'Religi & Spiritualitas', image: '/assets/decorations/poster-03.jpeg', color: '#28694f' },
-  { title: 'Stand Up Comedy', organizer: 'Pandji', visitors: 's/d 10.000 orang', type: 'Komedi & Pertunjukan', image: '/assets/decorations/poster-04.webp', color: '#c9974a' },
-  { title: 'Festival Komunitas', organizer: 'Fayrly', visitors: 's/d 10.000 orang', type: 'Komunitas & Sosial', image: '/assets/decorations/poster-01.jpeg', color: '#1470b8' },
-];
-
 export const UPCOMING_MAJOR_EVENTS = [
   { mark: 'F', name: 'Future Makers Summit', date: 'Nov 28 – Nov 29', city: 'Jakarta', tone: 'major-violet' },
   { mark: 'O', name: 'Open Source Weekend', date: 'Nov 28 – Nov 29', city: 'Bandung', tone: 'major-yellow' },
@@ -95,8 +87,8 @@ export const CATEGORIES = [
 ];
 
 export const FOOTER_LINKS = [
-  { label: 'Discover', href: '#popular' },
-  { label: 'Pricing', href: '#upcoming' },
+  { label: 'Discover', href: '#moments' },
+  { label: 'Pricing', href: '/harga' },
   { label: 'App', href: '#closing' },
   { label: 'Help', href: 'mailto:hello@example.test' },
 ];
