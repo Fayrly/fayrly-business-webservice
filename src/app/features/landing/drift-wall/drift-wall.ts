@@ -61,7 +61,7 @@ export class DriftWall implements AfterViewInit, OnDestroy {
   readonly fade = input(0.6);
   readonly dim = input(0.55);
   readonly grayscale = input(false);
-  readonly overlayColor = input('#060010');
+  readonly overlayColor = input('#0b241e');
 
   private readonly container = viewChild<ElementRef<HTMLElement>>('container');
   private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
