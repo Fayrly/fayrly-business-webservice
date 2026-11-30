@@ -18,7 +18,7 @@
   --dw-lift: 64px;
   --dw-dim: 0.55;
   --dw-gray: 0;
-  --dw-overlay: #060010;
+  --dw-overlay: #0b241e;
   --dw-edge: 40%;
   -webkit-mask-image:
     radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
@@ -71,7 +71,7 @@
   display: block;
   border-radius: var(--dw-radius);
   overflow: hidden;
-  background: #0b0b12;
+  background: #0b241e;
   opacity: var(--dw-dim);
   transform: translateZ(0);
   pointer-events: none;
@@ -104,7 +104,7 @@
 .drift-wall__tile.is-active .drift-wall__inner {
   opacity: 1;
   transform: translateZ(var(--dw-lift));
-  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.7);
+  box-shadow: 0 24px 60px -18px rgb(11 36 30 / 0.55);
 }
 
 .drift-wall__tile.is-active img {
