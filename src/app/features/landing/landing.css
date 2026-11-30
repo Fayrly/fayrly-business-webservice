@@ -86,8 +86,8 @@ button { font: inherit; }
   padding: 7px;
   border: 0;
   border-radius: 28px;
-  background: var(--color-canvas);
-  box-shadow: 0 18px 45px rgb(11 36 30 / 15%), 0 3px 12px rgb(11 36 30 / 8%);
+  background: #fff;
+  box-shadow: 0 18px 45px rgb(20 20 20 / 15%), 0 3px 12px rgb(20 20 20 / 8%);
   transform: rotate(var(--poster-tilt));
   animation: poster-slide-up 420ms cubic-bezier(.2,.7,.25,1) var(--pop-delay) both;
   opacity: 1;
@@ -97,7 +97,7 @@ button { font: inherit; }
   height: 100%;
   overflow: hidden;
   border-radius: 21px;
-  background: var(--color-mint-100);
+  background: #eee;
 }
 .poster-art img {
   display: block;
@@ -113,9 +113,9 @@ button { font: inherit; }
   bottom: -26%;
   width: 115%;
   aspect-ratio: 1;
-  border: 1px solid rgb(251 253 251 / 54%);
+  border: 1px solid rgb(255 255 255 / 54%);
   border-radius: 48% 52% 41% 59%;
-  background: rgb(251 253 251 / 15%);
+  background: rgb(255 255 255 / 15%);
   transform: rotate(-25deg);
 }
 .poster-art::after {
@@ -123,32 +123,32 @@ button { font: inherit; }
   right: -10%;
   width: 50%;
   aspect-ratio: 1;
-  border: 1px solid rgb(251 253 251 / 55%);
+  border: 1px solid rgb(255 255 255 / 55%);
   border-radius: 50%;
 }
 .poster-eyebrow { font-size: 8px; font-weight: 750; letter-spacing: .1em; line-height: 1.25; }
 .poster-motif { position: absolute; top: 29%; right: 11%; font-size: clamp(40px, 5vw, 68px); opacity: .84; }
 .poster-art strong { align-self: flex-start; max-width: 8ch; font-size: clamp(18px, 2vw, 29px); font-weight: 850; letter-spacing: -.07em; line-height: .92; }
-.poster-theme-pitch .poster-art { color: var(--color-mint-950); background: linear-gradient(145deg, #def5e5, #bcead5 54%, #f7cdda); }
-.poster-theme-pitch .poster-motif { color: var(--color-crimson-500); }
-.poster-theme-earth .poster-art { background: linear-gradient(145deg, #0b241e, #24604f 58%, #8ec3b0); }
+.poster-theme-pitch .poster-art { color: #143a5a; background: linear-gradient(145deg, #ffed6c, #e8f47f 54%, #f5a9c9); }
+.poster-theme-pitch .poster-motif { color: #ed4a8f; }
+.poster-theme-earth .poster-art { background: linear-gradient(145deg, #193a37, #438d72 58%, #b6c67c); }
 .poster-theme-earth .poster-art::after { width: 68%; top: 18%; right: 10%; border-radius: 47% 53% 38% 62%; }
-.poster-theme-summer .poster-art { color: var(--color-mint-50); background: linear-gradient(180deg, #357662 3%, #9ed5c5 38%, #ef9db9 70%, #fbe3eb 100%); }
-.poster-theme-dinner .poster-art { background: linear-gradient(150deg, #0b241e, #8a0b36 60%, #ef9db9); }
-.poster-theme-run .poster-art { background: linear-gradient(165deg, #bcead5, #4f9179 48%, #12362d); }
+.poster-theme-summer .poster-art { color: #122340; background: linear-gradient(180deg, #4986e8 3%, #b3d9de 38%, #f493bb 70%, #f5d5bf 100%); }
+.poster-theme-dinner .poster-art { background: linear-gradient(150deg, #27241f, #9c4b32 60%, #e5ae4f); }
+.poster-theme-run .poster-art { background: linear-gradient(165deg, #eced59, #67b6a0 48%, #346a98); }
 .poster-theme-run .poster-art::before { right: -9%; bottom: -8%; width: 123%; border-radius: 0; transform: rotate(18deg); }
-.poster-theme-poker .poster-art { background: linear-gradient(140deg, #0b241e, #1a4a3d 58%, #0b241e); }
-.poster-theme-book .poster-art { color: var(--color-mint-950); background: linear-gradient(140deg, #ef9db9 0 23%, #def5e5 23% 68%, #c8174f 68%); }
-.poster-theme-book .poster-art::before { border: 9px solid var(--color-mint-950); border-radius: 0; transform: rotate(24deg); }
-.poster-theme-brunch .poster-art { color: var(--color-crimson-700); background: linear-gradient(145deg, #fbe3eb, #def5e5 60%, #f7cdda); }
-.poster-theme-bbq .poster-art { background: linear-gradient(145deg, #c8174f, #ef9db9 55%, #24604f); }
-.poster-theme-cocktail .poster-art { color: var(--color-mint-100); background: linear-gradient(160deg, #0b241e, #12362d 62%, #357662); }
-.poster-theme-pizza .poster-art { color: var(--color-crimson-700); background: linear-gradient(150deg, #fdf2f6, #f7cdda 55%, #c8174f); }
-.poster-theme-robot .poster-art { color: var(--color-mint-900); background: linear-gradient(145deg, #def5e5, #bcead5 56%, #8ec3b0); }
-.poster-theme-studio .poster-art { background: linear-gradient(140deg, #8a0b36, #ef9db9 56%, #9ed5c5); }
-.poster-theme-market .poster-art { background: linear-gradient(145deg, #12362d, #4f9179 48%, #f7cdda); }
-.poster-theme-film .poster-art { color: var(--color-mint-50); background: linear-gradient(145deg, #0b241e, #24604f 55%, #ef9db9); }
-.poster-theme-sounds .poster-art { background: linear-gradient(150deg, #a80f42, #ef9db9 54%, #bcead5); }
+.poster-theme-poker .poster-art { background: linear-gradient(140deg, #0e2720, #2f5540 58%, #111a18); }
+.poster-theme-book .poster-art { color: #20172a; background: linear-gradient(140deg, #ffaf75 0 23%, #fbdf36 23% 68%, #de8eb8 68%); }
+.poster-theme-book .poster-art::before { border: 9px solid #171717; border-radius: 0; transform: rotate(24deg); }
+.poster-theme-brunch .poster-art { color: #8b3a27; background: linear-gradient(145deg, #f8d4cb, #fff1cb 60%, #f1a17c); }
+.poster-theme-bbq .poster-art { background: linear-gradient(145deg, #fc6f55, #f2b169 55%, #234c54); }
+.poster-theme-cocktail .poster-art { color: #efe5a4; background: linear-gradient(160deg, #101a1a, #163c31 62%, #426c4d); }
+.poster-theme-pizza .poster-art { color: #7a3e13; background: linear-gradient(150deg, #fff4c3, #edc65b 55%, #e88145); }
+.poster-theme-robot .poster-art { color: #23304b; background: linear-gradient(145deg, #fff1a0, #efe5c6 56%, #a4b4b8); }
+.poster-theme-studio .poster-art { background: linear-gradient(140deg, #9f5fce, #e482a7 56%, #f3bc5a); }
+.poster-theme-market .poster-art { background: linear-gradient(145deg, #27384b, #487ca2 48%, #f4a43b); }
+.poster-theme-film .poster-art { color: #fff4db; background: linear-gradient(145deg, #262337, #5d516d 55%, #c77669); }
+.poster-theme-sounds .poster-art { background: linear-gradient(150deg, #6b48be, #dd6bac 54%, #f3ac68); }
 
 .hero-copy {
   position: relative;
@@ -168,7 +168,7 @@ button { font: inherit; }
 .rotating-word { animation: word-in 480ms cubic-bezier(.2,.7,.25,1) both; }
 .gradient-text,
 .closing-inner h2 {
-  background: linear-gradient(100deg, #a80f42 2%, #c8174f 45%, #357662 100%);
+  background: linear-gradient(100deg, #1a4a3d 2%, #357662 45%, #4f9179 100%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -194,7 +194,7 @@ button { font: inherit; }
   gap: clamp(32px, 5vw, 72px);
 }
 .moments-copy { max-width: 430px; }
-.moments-eyebrow { margin: 0 0 14px; color: var(--color-crimson-600); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.moments-eyebrow { margin: 0 0 14px; color: var(--color-mint-700); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .moments-copy h2 { margin: 0; color: var(--color-mint-950); font-size: clamp(30px, 3.6vw, 46px); font-weight: 750; letter-spacing: -.045em; line-height: 1.15; }
 .moments-description { margin: 18px 0 0; color: var(--ink-soft); font-size: 16px; font-weight: 430; line-height: 1.6; letter-spacing: -.02em; }
 .moments-link { margin-top: 22px; color: var(--color-mint-800); }
@@ -205,7 +205,7 @@ button { font: inherit; }
 }
 
 .trust-section { padding: 30px 20px 96px; text-align: center; }
-.trust-eyebrow { margin: 0 0 14px; color: var(--color-crimson-600); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.trust-eyebrow { margin: 0 0 14px; color: var(--color-mint-700); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .trust-section h2 { margin: 0 auto; max-width: 760px; color: var(--color-mint-950); font-size: clamp(30px, 3.6vw, 46px); font-weight: 750; letter-spacing: -.045em; line-height: 1.15; }
 .trust-description { margin: 18px auto 0; max-width: 520px; color: var(--ink-soft); font-size: 16px; font-weight: 430; line-height: 1.6; letter-spacing: -.02em; }
 .trust-marquee { overflow: hidden; margin-top: 46px; border-block: 1px solid var(--hairline); padding-block: 26px; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
