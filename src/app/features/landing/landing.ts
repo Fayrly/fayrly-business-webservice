@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, OnDestroy, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { DriftWall } from './drift-wall/drift-wall';
 import {
@@ -13,7 +14,6 @@ import {
   LEGAL_LINKS,
   ORGANIZERS,
   POPULAR_EVENTS,
-  SHOWCASE_EVENTS,
   UPCOMING_MAJOR_EVENTS,
 } from './landing.data';
 
@@ -22,7 +22,7 @@ const HERO_WORD_MS = 2600;
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, DriftWall],
+  imports: [CommonModule, LucideAngularModule, DriftWall, RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
@@ -33,8 +33,6 @@ export class LandingPage implements AfterViewInit, OnDestroy {
   protected readonly cities = CITIES;
   protected readonly concertMoments = CONCERT_MOMENTS;
   protected readonly popularEvents = POPULAR_EVENTS;
-  protected readonly showcaseEvents = SHOWCASE_EVENTS;
-  protected readonly showcaseIndex = signal(2);
   protected readonly majorEvents = UPCOMING_MAJOR_EVENTS;
   protected readonly communities = COMMUNITIES;
   protected readonly organizers = ORGANIZERS;
@@ -60,14 +58,5 @@ export class LandingPage implements AfterViewInit, OnDestroy {
 
   protected nextCity(): void {
     this.cityIndex.update((index) => (index + 1) % this.cities.length);
-  }
-
-  protected moveShowcase(direction: number): void {
-    this.showcaseIndex.update((index) => (index + direction + this.showcaseEvents.length) % this.showcaseEvents.length);
-  }
-
-  protected showcaseOffset(index: number): number {
-    const count = this.showcaseEvents.length;
-    return (index - this.showcaseIndex() + count + Math.floor(count / 2)) % count - Math.floor(count / 2);
   }
 }
