@@ -70,6 +70,15 @@ export const COMMUNITIES = [
   { mark: 'M', name: 'Mindful Monday', description: 'Small rituals and friendly company for a more grounded week.', tone: 'community-mint' },
 ];
 
+export const ORGANIZERS = [
+  { name: 'Pestapora', image: 'pestapora.png', width: 1055, height: 220, compact: false },
+  { name: 'Logo organizer dengan monogram', image: 'organizer-05.png', width: 420, height: 466, compact: true },
+  { name: 'Zodiac', image: 'zodiac.png', width: 1183, height: 247, compact: false },
+  { name: 'Logo organizer dengan simbol lingkaran', image: 'organizer-06.png', width: 800, height: 718, compact: true },
+  { name: 'Ancol', image: 'ancol.png', width: 1000, height: 325, compact: false },
+  { name: 'The Sounds Project', image: 'the-sounds-project.png', width: 631, height: 335, compact: false },
+];
+
 export const CATEGORIES = [
   { label: 'Family', icon: 'house-heart', tone: 'category-purple' },
   { label: 'Books', icon: 'book-open', tone: 'category-yellow' },
