@@ -99,6 +99,44 @@
     </div>
   </section>
 
+  <section id="organizers" class="trust-section" aria-labelledby="trust-title">
+    <p class="trust-eyebrow">Dipercaya para organizer</p>
+    <h2 id="trust-title">Mereka yang bikin riuh, <span class="gradient-text">kita yang bikin mulus</span>.</h2>
+    <p class="trust-description">
+      Dari festival puluhan ribu penonton sampai gig intim — tiket, check-in, dan laporan
+      jalan di satu tempat. Ini beberapa nama yang sudah membuktikannya.
+    </p>
+    <div
+      class="trust-marquee"
+      tabindex="0"
+      role="region"
+      aria-label="Logo organizer yang percaya Fayrly, fokus untuk menjeda animasi"
+    >
+      @for (row of [organizers, organizersReverse]; track $index; let r = $index) {
+        <div class="trust-row" [class.trust-row-reverse]="r === 1">
+          @for (copy of [0, 1]; track copy) {
+            <ul class="trust-group" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+              @for (organizer of row; track organizer.image) {
+                <li class="trust-item">
+                  <img
+                    class="trust-logo"
+                    [class.trust-logo-compact]="organizer.compact"
+                    [src]="'/organizers/' + organizer.image"
+                    [alt]="copy === 0 ? organizer.name : ''"
+                    [width]="organizer.width"
+                    [height]="organizer.height"
+                    decoding="async"
+                  />
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+    <p class="trust-note">Dan <strong>50+ organizer</strong> lainnya di seluruh Indonesia.</p>
+  </section>
+
   <section id="closing" class="closing-section" aria-labelledby="closing-heading">
     <div class="closing-inner">
       <h2 id="closing-heading">Momen tak terlupakanmu berikutnya menanti.</h2>
