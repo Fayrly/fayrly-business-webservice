@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { switchMap } from 'rxjs';
 import { AuthService } from '../../core/api/auth.service';
+import { isOrganizer } from '../../core/auth/permissions';
 import { ApiError } from '../../core/models/api-error.model';
 
 @Component({
@@ -47,7 +48,13 @@ export class LoginPage {
       .login({ email, password: this.password() }, this.remember())
       .pipe(switchMap(() => this.auth.loadProfile()))
       .subscribe({
-        next: () => {
+        next: (user) => {
+          if (!isOrganizer(user)) {
+            this.auth.logout();
+            this.loading.set(false);
+            this.error.set('Akun member tidak dapat masuk ke portal penyelenggara.');
+            return;
+          }
           this.router.navigateByUrl(this.returnUrl || '/ringkasan');
         },
         error: (error: unknown) => {
