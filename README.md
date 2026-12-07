@@ -1,6 +1,6 @@
 # Fayrly Business
 
-Dashboard kerja untuk penyelenggara event: mengelola event, jadwal, harga tiket, ulasan, laporan, dan akun. Terpisah dari `frontend-public` (situs pembeli) dan hanya memakai API nyata dari gateway.
+Dashboard kerja untuk penyelenggara event: mengelola event, jadwal, harga tiket, ulasan, laporan, dan akun. Terpisah dari `fayrly-webservice` (situs pembeli) dan hanya memakai API nyata dari gateway.
 
 ## Stack
 
@@ -11,10 +11,10 @@ Dashboard kerja untuk penyelenggara event: mengelola event, jadwal, harga tiket,
 
 ## Menjalankan
 
-Backend (gateway `:8080`, auth `:8081`, user `:8082`, event `:8083`, report `:8084`, Postgres host `:5433`):
+Backend (gateway `:8080`, auth `:8081`, user `:8082`, event `:8083`, report `:8084`, Postgres host `:5432`), dijalankan dari folder induk yang memuat kedua repo:
 
 ```bash
-cd /Users/eosmaci7/Projects/fayrly/backend-service
+cd fayrly-microservice
 docker compose up -d
 docker compose ps
 ```
@@ -22,7 +22,7 @@ docker compose ps
 Frontend:
 
 ```bash
-cd /Users/eosmaci7/Projects/fayrly/frontend-business
+cd fayrly-business-webservice
 npm install
 npm start          # http://localhost:4300, proxy /api -> http://localhost:8080
 ```
@@ -36,7 +36,7 @@ npm run build      # output: dist/fayrly-business
 Hentikan backend:
 
 ```bash
-cd /Users/eosmaci7/Projects/fayrly/backend-service
+cd fayrly-microservice
 docker compose down
 ```
 
