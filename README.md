@@ -110,7 +110,7 @@ src/app/
 - **Promo/voucher**: belum ada field maupun endpoint. Halaman Harga & Promo menandainya "Segera hadir"; harga tiket diatur di langkah Tiket pada form event.
 - **Kategori tiket, pesanan, penjualan**: tidak ada endpoint, jadi dashboard tidak menampilkan angka pendapatan/terjual. Metrik yang tampil hanya yang benar-benar tersedia: jumlah event, status, kapasitas, ulasan/rating, donasi (dari target & terkumpul event amal), dan antrean laporan.
 - **Unggah poster**: hanya URL poster; tidak ada endpoint upload.
-- **Check-in peserta**: belum tersedia.
+- **Check-in peserta**: belum tersedia. Backend sudah menyimpan satu baris `event_tickets` per peserta (token QR, `checked_in_at`, `checked_in_by`), tetapi endpoint check-in dan app panitia belum dibuat, jadi dashboard belum menampilkan data ini.
 - **Unpublish**: event terbit tidak bisa kembali ke draf; hanya pembatalan.
 - **Urutan daftar** ditentukan backend; UI tidak mengirim parameter sort.
 - **Donasi** bukan data pembayaran; berasal dari `donation_target`/`donation_collected` pada event amal.
