@@ -384,9 +384,11 @@
           } @else if (artists().length === 0) {
             <div class="px-5 py-8">
               <p class="text-sm font-medium text-slate-800">Belum ada artis</p>
-              <p class="mt-1 text-sm leading-relaxed text-slate-500">
-                Tambahkan artis agar peserta tahu siapa yang tampil.
-              </p>
+              @if (canWrite && editable()) {
+                <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                  Tambahkan artis agar peserta tahu siapa yang tampil.
+                </p>
+              }
             </div>
           } @else {
             <ul class="grid gap-3 p-5 sm:grid-cols-2">
@@ -447,8 +449,10 @@
                 Tiket &amp; kuota
               </h3>
               <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
-                @if (ticketQuotaLocked()) {
-                  Event sudah berakhir atau terkunci. Kuota tiket tidak bisa diubah lagi.
+                @if (item.approval_status === 'pending') {
+                  Event sedang menunggu persetujuan admin. Kuota bisa diubah setelah ditinjau.
+                } @else if (isEventEnded(item)) {
+                  Event sudah berakhir. Kuota tiket tidak bisa diubah lagi.
                 } @else {
                   Kuota bisa ditambah kapan saja sampai event berakhir.
                 }
@@ -559,9 +563,11 @@
           } @else if (ticketTypes().length === 0) {
             <div class="px-5 py-8">
               <p class="text-sm font-medium text-slate-800">Belum ada jenis tiket</p>
-              <p class="mt-1 text-sm leading-relaxed text-slate-500">
-                Tambahkan jenis tiket agar peserta bisa membeli tiket event ini.
-              </p>
+              @if (!ticketQuotaLocked()) {
+                <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                  Tambahkan jenis tiket agar peserta bisa membeli tiket event ini.
+                </p>
+              }
             </div>
           } @else {
             <ul class="divide-y divide-slate-100">

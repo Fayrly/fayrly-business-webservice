@@ -48,6 +48,7 @@ interface OverviewData {
   startingSoon: Event[];
   pendingReports: number;
   pendingApprovals: number;
+  pendingSubmissions: number;
   donations: Event[];
 }
 
@@ -133,7 +134,10 @@ export class OverviewPage {
       {
         label: 'Draf',
         value: formatNumber(data.counts.draft),
-        hint: 'Belum diajukan ke admin',
+        hint:
+          data.pendingSubmissions > 0
+            ? `${formatNumber(data.pendingSubmissions)} menunggu persetujuan`
+            : 'Belum diajukan ke admin',
         href: '/events',
         queryParams: { status: 'draft' },
         tone: 'default',
@@ -293,9 +297,10 @@ export class OverviewPage {
         action: 'Tinjau event',
       });
     }
-    if (data.counts.draft > 0) {
+    const draftNotSubmitted = data.counts.draft - data.pendingSubmissions;
+    if (draftNotSubmitted > 0) {
       items.push({
-        label: `${formatNumber(data.counts.draft)} draf belum diajukan`,
+        label: `${formatNumber(draftNotSubmitted)} draf belum diajukan`,
         detail: 'Lengkapi detail lalu ajukan publikasi ke admin.',
         href: '/events',
         queryParams: { status: 'draft' },
@@ -432,6 +437,9 @@ export class OverviewPage {
               +new Date(event.starts_at) >= now &&
               +new Date(event.starts_at) <= now + WEEK_MS,
           );
+          const pendingSubmissions = events.filter(
+            (event) => event.approval_status === 'pending',
+          ).length;
           const donations = events
             .filter(
               (event) =>
@@ -454,6 +462,7 @@ export class OverviewPage {
             startingSoon,
             pendingReports,
             pendingApprovals,
+            pendingSubmissions,
             donations,
           });
           this.loading.set(false);
