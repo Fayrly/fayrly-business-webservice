@@ -1,6 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import {
+  EVENT_APPROVAL_LABEL,
   EVENT_STATUS_LABEL,
+  EventApprovalStatus,
   EventStatus,
 } from '../../../core/models/event.model';
 import { REPORT_STATUS_LABEL, ReportStatus } from '../../../core/models/report.model';
@@ -29,10 +31,13 @@ const TONE_CLASSES: Record<Tone, string> = {
 })
 export class StatusBadge {
   readonly status = input.required<string>();
-  readonly kind = input<'event' | 'report' | 'user'>('event');
+  readonly kind = input<'event' | 'approval' | 'report' | 'user'>('event');
 
   protected readonly label = computed(() => {
     const status = this.status();
+    if (this.kind() === 'approval') {
+      return EVENT_APPROVAL_LABEL[status as EventApprovalStatus] ?? status;
+    }
     if (this.kind() === 'report') {
       return REPORT_STATUS_LABEL[status as ReportStatus] ?? status;
     }
@@ -46,7 +51,15 @@ export class StatusBadge {
     const status = this.status();
     const kind = this.kind();
     let tone: Tone = 'neutral';
-    if (kind === 'report') {
+    if (kind === 'approval') {
+      if (status === 'approved') {
+        tone = 'mint';
+      } else if (status === 'pending') {
+        tone = 'outline';
+      } else if (status === 'rejected') {
+        tone = 'danger';
+      }
+    } else if (kind === 'report') {
       if (status === 'approved') {
         tone = 'mint';
       } else if (status === 'submitted') {

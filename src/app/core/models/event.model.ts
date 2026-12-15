@@ -2,6 +2,8 @@ export type EventType = 'concert' | 'charity' | 'community';
 
 export type EventStatus = 'draft' | 'published' | 'ongoing' | 'completed' | 'cancelled';
 
+export type EventApprovalStatus = 'none' | 'pending' | 'approved' | 'rejected';
+
 export interface Event {
   id: string;
   slug: string;
@@ -31,6 +33,12 @@ export interface Event {
   created_by_name: string;
   updated_by?: string | null;
   published_at?: string | null;
+  approval_status: EventApprovalStatus;
+  approval_note: string;
+  submitted_at?: string | null;
+  reviewed_by?: string | null;
+  reviewed_by_name?: string;
+  reviewed_at?: string | null;
   created_at: string;
   updated_at: string;
   going_count: number;
@@ -86,6 +94,53 @@ export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
   completed: 'Selesai',
   cancelled: 'Dibatalkan',
 };
+
+export const EVENT_APPROVAL_LABEL: Record<EventApprovalStatus, string> = {
+  none: 'Belum diajukan',
+  pending: 'Menunggu persetujuan',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+};
+
+export interface EventArtist {
+  id: string;
+  event_id: string;
+  name: string;
+  role: string;
+  photo_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventArtistPayload {
+  name: string;
+  role: string;
+  photo_url: string;
+}
+
+export interface TicketType {
+  id: string;
+  event_id: string;
+  name: string;
+  description: string;
+  price: number;
+  currency: string;
+  capacity: number;
+  sold: number;
+  reserved: number;
+  available: number;
+  active: boolean;
+  created_at: string;
+}
+
+export interface CreateTicketTypePayload {
+  name: string;
+  description: string;
+  price: number;
+  capacity: number;
+}
+
+export type ApprovalDecision = 'approved' | 'rejected';
 
 export const EVENT_STATUSES: EventStatus[] = [
   'draft',

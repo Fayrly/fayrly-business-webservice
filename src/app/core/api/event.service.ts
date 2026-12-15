@@ -1,7 +1,17 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { EMPTY, Observable, expand, reduce } from 'rxjs';
-import { Event, EventPayload, EventQuery, EventStatus } from '../models/event.model';
+import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
+import {
+  ApprovalDecision,
+  CreateTicketTypePayload,
+  Event,
+  EventArtist,
+  EventArtistPayload,
+  EventPayload,
+  EventQuery,
+  EventStatus,
+  TicketType,
+} from '../models/event.model';
 import { ListResponse } from '../models/pagination.model';
 
 const ALL_PAGE_SIZE = 100;
@@ -44,6 +54,74 @@ export class EventService {
 
   changeStatus(id: string, status: Exclude<EventStatus, 'draft'>): Observable<{ data: Event }> {
     return this.http.post<{ data: Event }>(`/events/${id}/status`, { status });
+  }
+
+  submitForApproval(id: string): Observable<{ data: Event }> {
+    return this.http.post<{ data: Event }>(`/events/${id}/submit`, {});
+  }
+
+  reviewApproval(
+    id: string,
+    decision: ApprovalDecision,
+    notes = '',
+  ): Observable<{ data: Event }> {
+    return this.http.post<{ data: Event }>(`/events/${id}/approval`, { decision, notes });
+  }
+
+  listApprovals(page = 1, pageSize = 10): Observable<ListResponse<Event>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('page_size', String(pageSize));
+    return this.http.get<ListResponse<Event>>('/events/approvals', { params });
+  }
+
+  listTicketTypes(eventId: string): Observable<TicketType[]> {
+    return this.http
+      .get<{ data: TicketType[] }>(`/events/${eventId}/ticket-types`)
+      .pipe(map((response) => response.data));
+  }
+
+  createTicketType(
+    eventId: string,
+    payload: CreateTicketTypePayload,
+  ): Observable<{ data: TicketType }> {
+    return this.http.post<{ data: TicketType }>(`/events/${eventId}/ticket-types`, payload);
+  }
+
+  updateTicketCapacity(
+    eventId: string,
+    ticketTypeId: string,
+    capacity: number,
+  ): Observable<{ data: TicketType }> {
+    return this.http.patch<{ data: TicketType }>(
+      `/events/${eventId}/ticket-types/${ticketTypeId}`,
+      { capacity },
+    );
+  }
+
+  listArtists(eventId: string): Observable<EventArtist[]> {
+    return this.http
+      .get<{ data: EventArtist[] }>(`/events/${eventId}/artists`)
+      .pipe(map((response) => response.data));
+  }
+
+  createArtist(eventId: string, payload: EventArtistPayload): Observable<{ data: EventArtist }> {
+    return this.http.post<{ data: EventArtist }>(`/events/${eventId}/artists`, payload);
+  }
+
+  updateArtist(
+    eventId: string,
+    artistId: string,
+    payload: EventArtistPayload,
+  ): Observable<{ data: EventArtist }> {
+    return this.http.patch<{ data: EventArtist }>(
+      `/events/${eventId}/artists/${artistId}`,
+      payload,
+    );
+  }
+
+  removeArtist(eventId: string, artistId: string): Observable<void> {
+    return this.http.delete<void>(`/events/${eventId}/artists/${artistId}`);
   }
 
   remove(id: string): Observable<void> {
