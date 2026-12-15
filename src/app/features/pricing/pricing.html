@@ -16,7 +16,8 @@
       <div>
         <h2 class="text-xl font-semibold text-slate-900 sm:text-2xl">Harga &amp; Promo</h2>
         <p class="mt-1 text-sm text-slate-500">
-          Atur harga tiket per event. Promo akan tersedia setelah backend mendukung voucher.
+          Pantau harga dan kuota tiket per event. Ubah jenis dan kuota tiket di halaman detail
+          event.
         </p>
       </div>
       @if (canWrite) {
@@ -76,7 +77,7 @@
         <app-empty-state
           icon="ticket"
           title="Belum ada event"
-          message="Buat event terlebih dahulu, lalu atur harga tiketnya di sini."
+          message="Buat event terlebih dahulu, lalu atur jenis dan kuota tiket di detail event."
         />
         @if (canWrite) {
           <div class="mt-4 flex justify-center">
@@ -140,11 +141,10 @@
                 <td class="px-5 py-3.5 text-right">
                   @if (canWrite && isEditable(event)) {
                     <a
-                      [routerLink]="['/events', event.id, 'ubah']"
-                      [queryParams]="{ step: 3 }"
+                      [routerLink]="['/events', event.id]"
                       class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-mint-700 hover:bg-mint-50 hover:text-mint-800"
                     >
-                      Atur harga
+                      Kelola tiket
                     </a>
                   } @else {
                     <a
@@ -188,12 +188,8 @@
               </div>
             </dl>
             @if (canWrite && isEditable(event)) {
-              <a
-                [routerLink]="['/events', event.id, 'ubah']"
-                [queryParams]="{ step: 3 }"
-                class="btn-secondary mt-3 w-full"
-              >
-                Atur harga
+              <a [routerLink]="['/events', event.id]" class="btn-secondary mt-3 w-full">
+                Kelola tiket
               </a>
             }
           </article>
@@ -214,7 +210,8 @@
           promo, kuota, dan masa berlaku akan dikelola di halaman ini.
         </p>
         <p class="mt-2 text-xs text-slate-500">
-          Sementara itu, harga tiket bisa diatur lewat langkah “Tiket” pada form event.
+          Sementara itu, jenis tiket, harga, dan kuota diatur di bagian “Tiket &amp; kuota” pada
+          detail event.
         </p>
       </div>
     </section>

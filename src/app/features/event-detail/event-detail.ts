@@ -11,9 +11,11 @@ import {
   EventStatus,
   EVENT_STATUS_LABEL,
   EVENT_TYPE_LABEL,
+  TicketType,
 } from '../../core/models/event.model';
 import { Review, ReviewSummary } from '../../core/models/review.model';
 import { errorMessage } from '../../core/util/errors';
+import { isEventEnded } from '../../core/util/event-status';
 import {
   formatDateTime,
   formatEventDate,
@@ -62,6 +64,22 @@ export class EventDetailPage {
   protected readonly rejectOpen = signal(false);
   protected readonly rejectNote = signal('');
   protected readonly rejectError = signal<string | null>(null);
+
+  protected readonly ticketTypes = signal<TicketType[]>([]);
+  protected readonly ticketsLoading = signal(true);
+  protected readonly ticketsError = signal<string | null>(null);
+  protected readonly capacityDrafts = signal<Record<string, number>>({});
+  protected readonly capacityBusyId = signal<string | null>(null);
+  protected readonly capacityError = signal<{ id: string; message: string } | null>(null);
+  protected readonly addTicketOpen = signal(false);
+  protected readonly addTicketBusy = signal(false);
+  protected readonly addTicketError = signal<string | null>(null);
+  protected readonly newTicket = signal({
+    name: '',
+    description: '',
+    price: 0,
+    capacity: 0,
+  });
 
   protected readonly reviews = signal<Review[]>([]);
   protected readonly summary = signal<ReviewSummary | null>(null);
@@ -132,6 +150,7 @@ export class EventDetailPage {
       this.notice.set('Draf event berhasil disimpan.');
     }
     this.load();
+    this.loadTicketTypes();
     this.loadReviews(1, true);
   }
 
@@ -148,6 +167,132 @@ export class EventDetailPage {
         this.loading.set(false);
       },
     });
+  }
+
+  protected loadTicketTypes(): void {
+    this.ticketsLoading.set(true);
+    this.ticketsError.set(null);
+    this.eventsApi.listTicketTypes(this.eventId).subscribe({
+      next: (tickets) => {
+        this.ticketTypes.set(tickets);
+        this.capacityDrafts.set({});
+        this.ticketsLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.ticketsError.set(errorMessage(error));
+        this.ticketsLoading.set(false);
+      },
+    });
+  }
+
+  protected ticketQuotaLocked(): boolean {
+    return !this.editable() || isEventEnded(this.event());
+  }
+
+  protected capacityValue(ticket: TicketType): number {
+    return this.capacityDrafts()[ticket.id] ?? ticket.capacity;
+  }
+
+  protected onCapacityInput(ticket: TicketType, input: globalThis.Event): void {
+    const value = Number((input.target as HTMLInputElement).value);
+    this.capacityDrafts.update((drafts) => ({ ...drafts, [ticket.id]: value }));
+    this.capacityError.set(null);
+  }
+
+  protected capacityInvalid(ticket: TicketType): boolean {
+    const value = this.capacityValue(ticket);
+    return !Number.isInteger(value) || value <= 0 || value < ticket.sold + ticket.reserved;
+  }
+
+  protected capacityChanged(ticket: TicketType): boolean {
+    return this.capacityValue(ticket) !== ticket.capacity;
+  }
+
+  protected saveCapacity(ticket: TicketType): void {
+    if (this.capacityBusyId() || !this.capacityChanged(ticket)) {
+      return;
+    }
+    const capacity = this.capacityValue(ticket);
+    if (this.capacityInvalid(ticket)) {
+      this.capacityError.set({
+        id: ticket.id,
+        message: `Kuota minimal ${ticket.sold + ticket.reserved} karena tiket sudah terjual atau direservasi.`,
+      });
+      return;
+    }
+    this.capacityBusyId.set(ticket.id);
+    this.capacityError.set(null);
+    this.eventsApi.updateTicketCapacity(this.eventId, ticket.id, capacity).subscribe({
+      next: ({ data }) => {
+        this.capacityBusyId.set(null);
+        this.ticketTypes.update((tickets) =>
+          tickets.map((item) => (item.id === data.id ? data : item)),
+        );
+        this.capacityDrafts.update((drafts) => {
+          const next = { ...drafts };
+          delete next[data.id];
+          return next;
+        });
+        this.notice.set(`Kuota “${data.name}” sekarang ${data.capacity} tiket.`);
+      },
+      error: (error: unknown) => {
+        this.capacityBusyId.set(null);
+        this.capacityError.set({ id: ticket.id, message: errorMessage(error) });
+      },
+    });
+  }
+
+  protected toggleAddTicket(): void {
+    this.addTicketOpen.update((open) => !open);
+    this.addTicketError.set(null);
+  }
+
+  protected updateNewTicket(field: 'name' | 'description' | 'price' | 'capacity', input: globalThis.Event): void {
+    const raw = (input.target as HTMLInputElement | HTMLTextAreaElement).value;
+    const value = field === 'price' || field === 'capacity' ? Number(raw) : raw;
+    this.newTicket.update((ticket) => ({ ...ticket, [field]: value }));
+    this.addTicketError.set(null);
+  }
+
+  protected addTicketType(): void {
+    if (this.addTicketBusy()) {
+      return;
+    }
+    const ticket = this.newTicket();
+    const name = ticket.name.trim();
+    if (!name) {
+      this.addTicketError.set('Nama jenis tiket wajib diisi.');
+      return;
+    }
+    if (!Number.isInteger(ticket.price) || ticket.price <= 0) {
+      this.addTicketError.set('Harga tiket harus lebih dari 0.');
+      return;
+    }
+    if (!Number.isInteger(ticket.capacity) || ticket.capacity <= 0) {
+      this.addTicketError.set('Kuota tiket harus lebih dari 0.');
+      return;
+    }
+    this.addTicketBusy.set(true);
+    this.eventsApi
+      .createTicketType(this.eventId, {
+        name,
+        description: ticket.description.trim(),
+        price: ticket.price,
+        capacity: ticket.capacity,
+      })
+      .subscribe({
+        next: ({ data }) => {
+          this.addTicketBusy.set(false);
+          this.addTicketOpen.set(false);
+          this.newTicket.set({ name: '', description: '', price: 0, capacity: 0 });
+          this.ticketTypes.update((tickets) => [...tickets, data]);
+          this.notice.set(`Jenis tiket “${data.name}” ditambahkan.`);
+        },
+        error: (error: unknown) => {
+          this.addTicketBusy.set(false);
+          this.addTicketError.set(errorMessage(error));
+        },
+      });
   }
 
   protected loadReviews(page: number, replace = false): void {
@@ -351,4 +496,5 @@ export class EventDetailPage {
   protected readonly formatDateTime = formatDateTime;
   protected readonly formatMoney = formatMoney;
   protected readonly formatNumber = formatNumber;
+  protected readonly isEventEnded = isEventEnded;
 }

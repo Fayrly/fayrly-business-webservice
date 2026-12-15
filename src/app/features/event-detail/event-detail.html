@@ -282,6 +282,206 @@
           }
         </section>
 
+        <section class="card" aria-labelledby="tickets-title">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"
+          >
+            <div>
+              <h3 id="tickets-title" class="text-sm font-semibold text-slate-900">
+                Tiket &amp; kuota
+              </h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
+                @if (ticketQuotaLocked()) {
+                  Event sudah berakhir atau terkunci. Kuota tiket tidak bisa diubah lagi.
+                } @else {
+                  Kuota bisa ditambah kapan saja sampai event berakhir.
+                }
+              </p>
+            </div>
+            @if (canWrite && !ticketQuotaLocked()) {
+              <button type="button" class="btn-secondary" (click)="toggleAddTicket()">
+                <lucide-icon
+                  [name]="addTicketOpen() ? 'x' : 'plus'"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                />
+                {{ addTicketOpen() ? 'Batal' : 'Tambah jenis tiket' }}
+              </button>
+            }
+          </div>
+
+          @if (addTicketOpen()) {
+            <form
+              class="border-b border-slate-100 bg-slate-50/60 p-5"
+              (submit)="$event.preventDefault(); addTicketType()"
+            >
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block sm:col-span-2">
+                  <span class="field-label">
+                    Nama jenis tiket <span class="text-crimson-600">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    class="field"
+                    [value]="newTicket().name"
+                    (input)="updateNewTicket('name', $event)"
+                    placeholder="Contoh: General Admission"
+                  />
+                </label>
+                <label class="block sm:col-span-2">
+                  <span class="field-label">Deskripsi</span>
+                  <input
+                    type="text"
+                    class="field"
+                    [value]="newTicket().description"
+                    (input)="updateNewTicket('description', $event)"
+                    placeholder="Fasilitas atau catatan tiket"
+                  />
+                </label>
+                <label class="block">
+                  <span class="field-label">
+                    Harga (IDR) <span class="text-crimson-600">*</span>
+                  </span>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1000"
+                    class="field"
+                    [value]="newTicket().price || ''"
+                    (input)="updateNewTicket('price', $event)"
+                  />
+                </label>
+                <label class="block">
+                  <span class="field-label">
+                    Kuota <span class="text-crimson-600">*</span>
+                  </span>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    class="field"
+                    [value]="newTicket().capacity || ''"
+                    (input)="updateNewTicket('capacity', $event)"
+                  />
+                </label>
+              </div>
+              @if (addTicketError(); as message) {
+                <p class="field-error">{{ message }}</p>
+              }
+              <div class="mt-3 flex justify-end">
+                <button type="submit" class="btn-primary" [disabled]="addTicketBusy()">
+                  @if (addTicketBusy()) {
+                    <lucide-icon
+                      name="loader-circle"
+                      class="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  }
+                  Simpan jenis tiket
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (ticketsLoading()) {
+            <div class="space-y-3 p-5" aria-busy="true">
+              <div class="h-16 skeleton"></div>
+              <div class="h-16 skeleton"></div>
+            </div>
+          } @else if (ticketsError()) {
+            <div class="p-5">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-crimson-100 bg-crimson-50 px-3.5 py-3 text-sm text-crimson-700"
+                role="alert"
+              >
+                <span>{{ ticketsError() }}</span>
+                <button type="button" class="btn-secondary" (click)="loadTicketTypes()">
+                  Coba lagi
+                </button>
+              </div>
+            </div>
+          } @else if (ticketTypes().length === 0) {
+            <div class="px-5 py-8">
+              <p class="text-sm font-medium text-slate-800">Belum ada jenis tiket</p>
+              <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                Tambahkan jenis tiket agar peserta bisa membeli tiket event ini.
+              </p>
+            </div>
+          } @else {
+            <ul class="divide-y divide-slate-100">
+              @for (ticket of ticketTypes(); track ticket.id) {
+                <li class="px-5 py-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium text-slate-900">{{ ticket.name }}</p>
+                      @if (ticket.description) {
+                        <p class="mt-0.5 text-xs text-slate-500">{{ ticket.description }}</p>
+                      }
+                      <p class="mt-1 text-xs tabular-nums text-slate-500">
+                        {{ formatMoney(ticket.price, ticket.currency) }} ·
+                        {{ formatNumber(ticket.sold) }} terjual ·
+                        {{ formatNumber(ticket.reserved) }} direservasi ·
+                        {{ formatNumber(ticket.available) }} tersedia
+                      </p>
+                    </div>
+
+                    @if (canWrite && !ticketQuotaLocked()) {
+                      <div class="flex items-end gap-2">
+                        <label class="block">
+                          <span class="field-label">Kuota</span>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            class="field w-28"
+                            [value]="capacityValue(ticket)"
+                            (input)="onCapacityInput(ticket, $event)"
+                            [attr.aria-invalid]="capacityInvalid(ticket)"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          class="btn-secondary"
+                          [disabled]="
+                            !capacityChanged(ticket) ||
+                            capacityInvalid(ticket) ||
+                            capacityBusyId() === ticket.id
+                          "
+                          (click)="saveCapacity(ticket)"
+                        >
+                          @if (capacityBusyId() === ticket.id) {
+                            <lucide-icon
+                              name="loader-circle"
+                              class="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          } @else {
+                            <lucide-icon name="check" class="h-4 w-4" aria-hidden="true" />
+                          }
+                          Simpan
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="text-right">
+                        <p class="text-xs text-slate-500">Kuota</p>
+                        <p class="text-sm font-semibold tabular-nums text-slate-900">
+                          {{ formatNumber(ticket.capacity) }}
+                        </p>
+                      </div>
+                    }
+                  </div>
+
+                  @if (capacityError(); as capacityIssue) {
+                    @if (capacityIssue.id === ticket.id) {
+                      <p class="field-error">{{ capacityIssue.message }}</p>
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
         @if (item.type === 'charity') {
           <section class="card p-5" aria-labelledby="charity-title">
             <h3 id="charity-title" class="text-sm font-semibold text-slate-900">Donasi</h3>
