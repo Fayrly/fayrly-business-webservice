@@ -10,10 +10,11 @@
       <div>
         <h2 class="text-xl font-semibold text-slate-900 sm:text-2xl">Event Saya</h2>
         <p class="mt-1 text-sm text-slate-500">
-          Kelola event yang kamu buat: sunting, terbitkan, atau batalkan.
+          Kelola event yang kamu buat: sunting, ajukan publikasi, atau batalkan.
         </p>
         <p class="mt-1 text-xs text-slate-500">
-          Event yang sudah terbit tidak bisa dikembalikan ke draf; gunakan pembatalan bila perlu.
+          Event terbit setelah disetujui admin. Event yang sudah terbit tidak bisa kembali ke
+          draf; gunakan pembatalan bila perlu.
         </p>
       </div>
       @if (canWrite) {
@@ -118,7 +119,7 @@
         <app-empty-state
           icon="calendar-x-2"
           title="Belum ada event"
-          message="Event yang kamu buat akan muncul di sini. Mulai dari draf, lalu terbitkan saat sudah siap."
+          message="Event yang kamu buat akan muncul di sini. Mulai dari draf, lalu ajukan publikasi ke admin saat sudah siap."
           [actionLabel]="canWrite ? 'Buat event' : null"
           (action)="goCreate()"
         />
@@ -179,10 +180,32 @@
                     {{ formatEventDate(event.starts_at) }}
                   </td>
                   <td class="table-cell">
-                    <app-status-badge [status]="event.status" kind="event" />
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <app-status-badge [status]="event.status" kind="event" />
+                      @if (showApproval(event)) {
+                        <app-status-badge [status]="event.approval_status" kind="approval" />
+                      }
+                    </div>
                   </td>
                   <td class="table-cell">
                     <div class="flex flex-wrap items-center justify-end gap-1">
+                      @if (canSubmit(event)) {
+                        <button
+                          type="button"
+                          class="btn-secondary"
+                          [disabled]="busyId() === event.id"
+                          (click)="submitForApproval(event)"
+                        >
+                          @if (busyId() === event.id) {
+                            <lucide-icon
+                              name="loader-circle"
+                              class="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          }
+                          {{ submitLabel(event) }}
+                        </button>
+                      }
                       @if (canWrite && isEditable(event)) {
                         <a
                           [routerLink]="['/events', event.id, 'ubah']"
@@ -251,6 +274,11 @@
               </a>
               <app-status-badge [status]="event.status" kind="event" />
             </div>
+            @if (showApproval(event)) {
+              <div class="mt-2">
+                <app-status-badge [status]="event.approval_status" kind="approval" />
+              </div>
+            }
             <p class="mt-1.5 text-xs text-slate-500">
               {{ typeLabel(event) }} · {{ formatEventDate(event.starts_at) }}
             </p>
@@ -259,6 +287,16 @@
             </p>
 
             <div class="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
+              @if (canSubmit(event)) {
+                <button
+                  type="button"
+                  class="btn-secondary text-xs"
+                  [disabled]="busyId() === event.id"
+                  (click)="submitForApproval(event)"
+                >
+                  {{ submitLabel(event) }}
+                </button>
+              }
               @if (canWrite && isEditable(event)) {
                 <a [routerLink]="['/events', event.id, 'ubah']" class="btn-quiet text-xs">
                   Ubah

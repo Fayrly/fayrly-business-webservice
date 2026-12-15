@@ -49,6 +49,13 @@ export const routes: Routes = [
           import('./features/overview/overview').then((m) => m.OverviewPage),
       },
       {
+        path: 'persetujuan',
+        title: 'Persetujuan Event',
+        canActivate: [permissionGuard([PERMISSIONS.eventApprove])],
+        loadComponent: () =>
+          import('./features/approvals/approvals').then((m) => m.ApprovalsPage),
+      },
+      {
         path: 'events',
         title: 'Event Saya',
         canActivate: [permissionGuard([PERMISSIONS.eventRead])],

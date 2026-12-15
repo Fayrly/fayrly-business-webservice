@@ -48,6 +48,7 @@ export class EventDetailPage {
   protected readonly canWrite = this.auth.has(PERMISSIONS.eventWrite);
   protected readonly canDelete = this.auth.has(PERMISSIONS.eventDelete);
   protected readonly canPublish = this.auth.has(PERMISSIONS.eventPublish);
+  protected readonly canApprove = this.auth.has(PERMISSIONS.eventApprove);
 
   protected readonly event = signal<Event | null>(null);
   protected readonly loading = signal(true);
@@ -57,6 +58,10 @@ export class EventDetailPage {
   protected readonly busy = signal(false);
   protected readonly pending = signal<PendingKind | null>(null);
   protected readonly confirming = signal(false);
+  protected readonly approvalBusy = signal(false);
+  protected readonly rejectOpen = signal(false);
+  protected readonly rejectNote = signal('');
+  protected readonly rejectError = signal<string | null>(null);
 
   protected readonly reviews = signal<Review[]>([]);
   protected readonly summary = signal<ReviewSummary | null>(null);
@@ -68,16 +73,34 @@ export class EventDetailPage {
 
   protected readonly editable = computed(() => {
     const event = this.event();
-    return !!event && event.status !== 'completed' && event.status !== 'cancelled';
+    return (
+      !!event &&
+      event.status !== 'completed' &&
+      event.status !== 'cancelled' &&
+      event.approval_status !== 'pending'
+    );
+  });
+
+  protected readonly canSubmit = computed(() => {
+    const event = this.event();
+    return (
+      this.canWrite &&
+      !!event &&
+      event.status === 'draft' &&
+      event.approval_status !== 'pending' &&
+      event.approval_status !== 'approved'
+    );
+  });
+
+  protected readonly showApproval = computed(() => {
+    const status = this.event()?.approval_status;
+    return status === 'pending' || status === 'rejected';
   });
 
   protected readonly nextAction = computed<{ label: string; status: EventStatus } | null>(() => {
     const event = this.event();
     if (!event || !this.canPublish) {
       return null;
-    }
-    if (event.status === 'draft') {
-      return { label: 'Terbitkan event', status: 'published' };
     }
     if (event.status === 'published') {
       return { label: 'Tandai berlangsung', status: 'ongoing' };
@@ -103,8 +126,8 @@ export class EventDetailPage {
 
   constructor() {
     const state = this.route.snapshot.queryParamMap.get('state');
-    if (state === 'published') {
-      this.notice.set('Event berhasil diterbitkan.');
+    if (state === 'submitted') {
+      this.notice.set('Event sudah diajukan dan menunggu persetujuan admin.');
     } else if (state === 'draft') {
       this.notice.set('Draf event berhasil disimpan.');
     }
@@ -216,6 +239,86 @@ export class EventDetailPage {
       error: (error: unknown) => {
         this.confirming.set(false);
         this.pending.set(null);
+        this.actionError.set(errorMessage(error));
+      },
+    });
+  }
+
+  protected submitForApproval(): void {
+    const event = this.event();
+    if (!event || this.busy() || !this.canSubmit()) {
+      return;
+    }
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.notice.set(null);
+    this.eventsApi.submitForApproval(event.id).subscribe({
+      next: ({ data }) => {
+        this.busy.set(false);
+        this.event.set(data);
+        this.rejectOpen.set(false);
+        this.notice.set('Event sudah diajukan dan menunggu persetujuan admin.');
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.actionError.set(errorMessage(error));
+      },
+    });
+  }
+
+  protected approve(): void {
+    const event = this.event();
+    if (!event || this.approvalBusy()) {
+      return;
+    }
+    this.approvalBusy.set(true);
+    this.actionError.set(null);
+    this.eventsApi.reviewApproval(event.id, 'approved').subscribe({
+      next: ({ data }) => {
+        this.approvalBusy.set(false);
+        this.event.set(data);
+        this.rejectOpen.set(false);
+        this.notice.set('Event disetujui dan sudah diterbitkan.');
+      },
+      error: (error: unknown) => {
+        this.approvalBusy.set(false);
+        this.actionError.set(errorMessage(error));
+      },
+    });
+  }
+
+  protected toggleReject(): void {
+    this.rejectOpen.update((open) => !open);
+    this.rejectError.set(null);
+  }
+
+  protected setRejectNote(event: globalThis.Event): void {
+    this.rejectNote.set((event.target as HTMLTextAreaElement).value);
+    this.rejectError.set(null);
+  }
+
+  protected reject(): void {
+    const event = this.event();
+    if (!event || this.approvalBusy()) {
+      return;
+    }
+    const note = this.rejectNote().trim();
+    if (!note) {
+      this.rejectError.set('Tuliskan alasan penolakan untuk organizer.');
+      return;
+    }
+    this.approvalBusy.set(true);
+    this.actionError.set(null);
+    this.eventsApi.reviewApproval(event.id, 'rejected', note).subscribe({
+      next: ({ data }) => {
+        this.approvalBusy.set(false);
+        this.rejectOpen.set(false);
+        this.rejectNote.set('');
+        this.event.set(data);
+        this.notice.set('Event ditolak dan dikembalikan ke organizer untuk diperbaiki.');
+      },
+      error: (error: unknown) => {
+        this.approvalBusy.set(false);
         this.actionError.set(errorMessage(error));
       },
     });

@@ -189,9 +189,6 @@ export class EventsPage {
     if (!this.canPublish) {
       return null;
     }
-    if (event.status === 'draft') {
-      return { label: 'Terbitkan', status: 'published' };
-    }
     if (event.status === 'published') {
       return { label: 'Mulai', status: 'ongoing' };
     }
@@ -201,8 +198,49 @@ export class EventsPage {
     return null;
   }
 
+  protected canSubmit(event: Event): boolean {
+    return (
+      this.canWrite &&
+      event.status === 'draft' &&
+      event.approval_status !== 'pending' &&
+      event.approval_status !== 'approved'
+    );
+  }
+
+  protected submitLabel(event: Event): string {
+    return event.approval_status === 'rejected' ? 'Ajukan ulang' : 'Ajukan publikasi';
+  }
+
+  protected showApproval(event: Event): boolean {
+    return event.approval_status === 'pending' || event.approval_status === 'rejected';
+  }
+
   protected isEditable(event: Event): boolean {
-    return event.status !== 'completed' && event.status !== 'cancelled';
+    return (
+      event.status !== 'completed' &&
+      event.status !== 'cancelled' &&
+      event.approval_status !== 'pending'
+    );
+  }
+
+  protected submitForApproval(event: Event): void {
+    this.busyId.set(event.id);
+    this.actionError.set(null);
+    this.notice.set(null);
+
+    this.eventsApi.submitForApproval(event.id).subscribe({
+      next: (response) => {
+        this.busyId.set(null);
+        this.notice.set(
+          `Event “${response.data.title}” sudah diajukan dan menunggu persetujuan admin.`,
+        );
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.busyId.set(null);
+        this.actionError.set(errorMessage(error));
+      },
+    });
   }
 
   protected transition(event: Event, status: EventStatus): void {

@@ -21,6 +21,20 @@
       </a>
     </div>
   }
+} @else if (pendingApproval()) {
+  @if (event(); as pendingEvent) {
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-slate-900">Sedang menunggu persetujuan admin</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        Event “{{ pendingEvent.title }}” sudah diajukan dan belum bisa diubah sampai admin
+        meninjau. Jika ditolak, kamu bisa memperbaiki detail lalu mengajukan ulang.
+      </p>
+      <a [routerLink]="['/events', pendingEvent.id]" class="btn-secondary mt-4">
+        <lucide-icon name="arrow-left" class="h-4 w-4" aria-hidden="true" />
+        Kembali ke detail event
+      </a>
+    </div>
+  }
 } @else {
   <div class="space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -41,7 +55,8 @@
           }
         </div>
         <p class="mt-1 text-sm text-slate-500">
-          Lengkapi informasi event. Simpan sebagai draf kapan saja sebelum diterbitkan.
+          Lengkapi informasi event. Simpan sebagai draf, lalu ajukan publikasi ke admin saat
+          sudah siap.
         </p>
       </div>
       @if (!isNew && editingId) {
@@ -50,6 +65,19 @@
         </a>
       }
     </div>
+
+    @if (rejectedNote()) {
+      <div
+        class="rounded-xl border border-crimson-100 bg-crimson-50 px-4 py-3 text-sm text-crimson-700"
+        role="status"
+      >
+        <p class="font-medium">Pengajuan sebelumnya ditolak admin.</p>
+        <p class="mt-1 leading-relaxed">Catatan admin: {{ rejectedNote() }}</p>
+        <p class="mt-1 text-xs leading-relaxed text-crimson-700/80">
+          Perbaiki detail yang perlu, lalu ajukan ulang publikasi.
+        </p>
+      </div>
+    }
 
     <ol class="flex flex-wrap gap-1.5" aria-label="Langkah pengisian">
       @for (item of steps; track item.step) {
@@ -418,8 +446,8 @@
                       class="rounded-xl border border-mint-200 bg-mint-50 px-3.5 py-3 text-sm text-mint-800"
                       role="status"
                     >
-                      Semua isian wajib sudah lengkap. Kamu bisa menyimpan draf atau menerbitkan
-                      event.
+                      Semua isian wajib sudah lengkap. Kamu bisa menyimpan draf atau mengajukan
+                      publikasi ke admin.
                     </div>
                   }
 
@@ -489,12 +517,12 @@
             </button>
 
             <div class="flex flex-col-reverse gap-2 sm:flex-row">
-              @if (canPublish && (isNew || event()?.status === 'draft')) {
+              @if (canSubmit()) {
                 <button
                   type="button"
                   class="btn-secondary"
                   [disabled]="!formValid() || saving()"
-                  (click)="publish()"
+                  (click)="submitForApproval()"
                 >
                   @if (saving()) {
                     <lucide-icon
@@ -503,7 +531,7 @@
                       aria-hidden="true"
                     />
                   }
-                  Terbitkan
+                  Ajukan publikasi
                 </button>
               }
 
@@ -521,10 +549,10 @@
           </div>
         </div>
 
-        @if (step() === 4 && !formValid()) {
+        @if (step() === 4) {
           <p class="text-xs leading-relaxed text-slate-500">
-            Tombol Terbitkan aktif setelah semua isian wajib valid. Draf tetap bisa disimpan
-            meskipun event belum diterbitkan.
+            Tombol Ajukan publikasi aktif setelah semua isian wajib valid. Event diterbitkan
+            setelah admin menyetujuinya; draf tetap bisa disimpan lebih dulu.
           </p>
         }
       </div>

@@ -47,6 +47,7 @@ interface OverviewData {
   reports: Report[];
   startingSoon: Event[];
   pendingReports: number;
+  pendingApprovals: number;
   donations: Event[];
 }
 
@@ -101,6 +102,7 @@ export class OverviewPage {
 
   protected readonly canWrite = this.auth.has(PERMISSIONS.eventWrite);
   protected readonly canApproveReports = this.auth.has(PERMISSIONS.reportApprove);
+  protected readonly canApproveEvents = this.auth.has(PERMISSIONS.eventApprove);
   protected readonly userName = this.auth.user()?.name ?? '';
   protected readonly today = new Intl.DateTimeFormat('id-ID', {
     weekday: 'long',
@@ -131,7 +133,7 @@ export class OverviewPage {
       {
         label: 'Draf',
         value: formatNumber(data.counts.draft),
-        hint: 'Belum diterbitkan',
+        hint: 'Belum diajukan ke admin',
         href: '/events',
         queryParams: { status: 'draft' },
         tone: 'default',
@@ -283,10 +285,18 @@ export class OverviewPage {
       queryParams?: Record<string, string>;
       action: string;
     }[] = [];
+    if (data.pendingApprovals > 0) {
+      items.push({
+        label: `${formatNumber(data.pendingApprovals)} event menunggu persetujuan`,
+        detail: 'Tinjau pengajuan organizer sebelum event terbit.',
+        href: '/persetujuan',
+        action: 'Tinjau event',
+      });
+    }
     if (data.counts.draft > 0) {
       items.push({
-        label: `${formatNumber(data.counts.draft)} draf belum diterbitkan`,
-        detail: 'Lengkapi detail lalu terbitkan agar bisa dilihat peserta.',
+        label: `${formatNumber(data.counts.draft)} draf belum diajukan`,
+        detail: 'Lengkapi detail lalu ajukan publikasi ke admin.',
         href: '/events',
         queryParams: { status: 'draft' },
         action: 'Lengkapi draf',
@@ -362,16 +372,23 @@ export class OverviewPage {
                 .pipe(map((response) => response.pagination.total))
             : of(0);
 
+          const pendingApprovals$ = this.canApproveEvents
+            ? this.eventsApi
+                .listApprovals(1, 1)
+                .pipe(map((response) => response.pagination.total))
+            : of(0);
+
           return forkJoin({
             events: of(events),
             reviews: reviews$,
             reports: reports$,
             pendingReports: pendingReports$,
+            pendingApprovals: pendingApprovals$,
           });
         }),
       )
       .subscribe({
-        next: ({ events, reviews, reports, pendingReports }) => {
+        next: ({ events, reviews, reports, pendingReports, pendingApprovals }) => {
           const now = Date.now();
           const counts = events.reduce<StatusCounts>(
             (acc, event) => {
@@ -436,6 +453,7 @@ export class OverviewPage {
             reports,
             startingSoon,
             pendingReports,
+            pendingApprovals,
             donations,
           });
           this.loading.set(false);

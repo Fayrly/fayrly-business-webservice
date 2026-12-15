@@ -10,10 +10,8 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { map, of, switchMap } from 'rxjs';
-import { AuthService } from '../../core/api/auth.service';
 import { EventService } from '../../core/api/event.service';
 import { HasUnsavedChanges } from '../../core/auth/unsaved-changes.guard';
-import { PERMISSIONS } from '../../core/auth/permissions';
 import {
   Event,
   EventPayload,
@@ -55,12 +53,10 @@ const STEP_FIELDS: Record<Step, string[]> = {
 export class EventFormPage implements HasUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly eventsApi = inject(EventService);
-  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly canPublish = this.auth.has(PERMISSIONS.eventPublish);
   protected readonly steps = STEP_TITLES;
   protected readonly typeOptions = Object.entries(EVENT_TYPE_LABEL) as [EventType, string][];
 
@@ -77,6 +73,22 @@ export class EventFormPage implements HasUnsavedChanges {
   protected readonly locked = computed(() => {
     const event = this.event();
     return !!event && (event.status === 'completed' || event.status === 'cancelled');
+  });
+  protected readonly pendingApproval = computed(() => this.event()?.approval_status === 'pending');
+  protected readonly rejectedNote = computed(() => {
+    const event = this.event();
+    return event?.approval_status === 'rejected' ? event.approval_note.trim() : '';
+  });
+  protected readonly canSubmit = computed(() => {
+    const event = this.event();
+    if (this.isNew || !event) {
+      return true;
+    }
+    return (
+      event.status === 'draft' &&
+      event.approval_status !== 'pending' &&
+      event.approval_status !== 'approved'
+    );
   });
 
   protected readonly form = this.fb.group(
@@ -149,7 +161,7 @@ export class EventFormPage implements HasUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty && !this.saved() && !this.locked();
+    return this.form.dirty && !this.saved() && !this.locked() && !this.pendingApproval();
   }
 
   protected loadEvent(id: string): void {
@@ -234,22 +246,12 @@ export class EventFormPage implements HasUnsavedChanges {
     this.persist(false);
   }
 
-  protected publish(): void {
+  protected submitForApproval(): void {
     this.persist(true);
   }
 
   protected stepValid(step: Step): boolean {
     return this.validateStep(step, false);
-  }
-
-  protected canPublishNow(): boolean {
-    const event = this.event();
-    return (
-      this.canPublish &&
-      !this.locked() &&
-      this.formValid() &&
-      (this.isNew || event?.status === 'draft')
-    );
   }
 
   protected errorFor(name: string, label: string): string | null {
@@ -376,8 +378,8 @@ export class EventFormPage implements HasUnsavedChanges {
     }
   }
 
-  private persist(publish: boolean): void {
-    if (this.saving() || this.locked()) {
+  private persist(submit: boolean): void {
+    if (this.saving() || this.locked() || this.pendingApproval()) {
       return;
     }
     this.submitted.set(true);
@@ -398,23 +400,23 @@ export class EventFormPage implements HasUnsavedChanges {
     request
       .pipe(
         switchMap((response) => {
-          if (!publish) {
-            return of({ event: response.data, published: false });
+          if (!submit) {
+            return of({ event: response.data, submitted: false });
           }
           return this.eventsApi
-            .changeStatus(response.data.id, 'published')
+            .submitForApproval(response.data.id)
             .pipe(
-              switchMap((published) => of({ event: published.data, published: true })),
+              switchMap((submitted) => of({ event: submitted.data, submitted: true })),
             );
         }),
       )
       .subscribe({
-        next: ({ event, published }) => {
+        next: ({ event, submitted }) => {
           this.saving.set(false);
           this.saved.set(true);
           this.form.markAsPristine();
           this.router.navigate(['/events', event.id], {
-            queryParams: { state: published ? 'published' : 'draft' },
+            queryParams: { state: submitted ? 'submitted' : 'draft' },
           });
         },
         error: (error: unknown) => {

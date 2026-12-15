@@ -35,6 +35,7 @@ export class Topbar {
   protected readonly user = this.auth.user;
   protected readonly canWrite = this.auth.has(PERMISSIONS.eventWrite);
   protected readonly canApproveReports = this.auth.has(PERMISSIONS.reportApprove);
+  protected readonly canApproveEvents = this.auth.has(PERMISSIONS.eventApprove);
 
   protected readonly searchTerm = signal('');
   protected readonly bellLoading = signal(false);
@@ -78,15 +79,35 @@ export class Topbar {
           .pipe(map((response) => response.pagination.total))
       : of(0);
 
-    forkJoin({ events: this.eventsApi.listAllMine(), pendingReports: reports$ }).subscribe({
-      next: ({ events, pendingReports }) => {
+    const approvals$ = this.canApproveEvents
+      ? this.eventsApi
+          .listApprovals(1, 1)
+          .pipe(map((response) => response.pagination.total))
+      : of(0);
+
+    forkJoin({
+      events: this.eventsApi.listAllMine(),
+      pendingReports: reports$,
+      pendingApprovals: approvals$,
+    }).subscribe({
+      next: ({ events, pendingReports, pendingApprovals }) => {
         const now = Date.now();
         const items: AttentionItem[] = [];
-        const drafts = events.filter((event) => event.status === 'draft').length;
+        if (pendingApprovals > 0) {
+          items.push({
+            label: `${formatNumber(pendingApprovals)} event menunggu persetujuan`,
+            detail: 'Tinjau pengajuan organizer sebelum event terbit.',
+            href: '/persetujuan',
+            action: 'Tinjau event',
+          });
+        }
+        const drafts = events.filter(
+          (event) => event.status === 'draft' && event.approval_status !== 'pending',
+        ).length;
         if (drafts > 0) {
           items.push({
-            label: `${formatNumber(drafts)} draf belum diterbitkan`,
-            detail: 'Lengkapi detail lalu terbitkan agar bisa dilihat peserta.',
+            label: `${formatNumber(drafts)} draf belum diajukan`,
+            detail: 'Lengkapi detail lalu ajukan publikasi ke admin.',
             href: '/events',
             queryParams: { status: 'draft' },
             action: 'Lengkapi draf',

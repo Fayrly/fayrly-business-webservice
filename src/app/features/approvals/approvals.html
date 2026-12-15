@@ -1,0 +1,251 @@
+@if (loading() && events().length === 0) {
+  <div class="space-y-4" aria-busy="true" aria-label="Memuat pengajuan event">
+    <div class="h-8 w-56 skeleton"></div>
+    <div class="h-44 skeleton"></div>
+    <div class="h-44 skeleton"></div>
+  </div>
+} @else {
+  <div class="space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold text-slate-900 sm:text-2xl">Persetujuan Event</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Tinjau event yang diajukan organizer. Event tampil ke peserta setelah disetujui.
+        </p>
+      </div>
+    </div>
+
+    @if (notice()) {
+      <div
+        class="flex items-start justify-between gap-3 rounded-xl border border-mint-200 bg-mint-50 px-3.5 py-3 text-sm text-mint-800"
+        role="status"
+      >
+        <span>{{ notice() }}</span>
+        <button
+          type="button"
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-mint-700 hover:bg-mint-100"
+          aria-label="Tutup pemberitahuan"
+          (click)="notice.set(null)"
+        >
+          <lucide-icon name="x" class="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    }
+
+    @if (actionError()) {
+      <div
+        class="flex items-start justify-between gap-3 rounded-xl border border-crimson-100 bg-crimson-50 px-3.5 py-3 text-sm text-crimson-700"
+        role="alert"
+      >
+        <span>{{ actionError() }}</span>
+        <button
+          type="button"
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-crimson-700 hover:bg-crimson-100"
+          aria-label="Tutup pesan kesalahan"
+          (click)="actionError.set(null)"
+        >
+          <lucide-icon name="x" class="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    }
+
+    @if (error()) {
+      <app-error-state [message]="error()!" (retry)="load()" />
+    } @else if (events().length === 0) {
+      <div class="card p-6">
+        <app-empty-state
+          icon="badge-check"
+          title="Tidak ada event yang menunggu"
+          message="Pengajuan publikasi dari organizer akan muncul di sini untuk ditinjau."
+        />
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (event of events(); track event.id) {
+          <article class="card p-4 sm:p-5" [attr.aria-label]="'Pengajuan ' + event.title">
+            <div class="flex flex-wrap gap-4">
+              @if (event.cover_image_url) {
+                <img
+                  [src]="event.cover_image_url"
+                  [alt]="'Poster ' + event.title"
+                  class="h-24 w-36 shrink-0 rounded-lg object-cover sm:h-28 sm:w-44"
+                  loading="lazy"
+                />
+              } @else {
+                <span
+                  class="flex h-24 w-36 shrink-0 items-center justify-center rounded-lg bg-mint-50 text-mint-700 sm:h-28 sm:w-44"
+                >
+                  <lucide-icon name="ticket" class="h-7 w-7" aria-hidden="true" />
+                </span>
+              }
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <app-status-badge [status]="event.approval_status" kind="approval" />
+                  <span class="text-xs text-slate-500">{{ typeLabel(event) }}</span>
+                </div>
+                <a
+                  [routerLink]="['/events', event.id]"
+                  class="mt-1.5 block truncate text-base font-semibold text-slate-900 hover:text-mint-800"
+                >
+                  {{ event.title }}
+                </a>
+                <p class="mt-0.5 text-sm text-slate-600">
+                  {{ event.organizer_name || event.created_by_name }}
+                  <span class="text-slate-400">·</span>
+                  diajukan {{ event.submitted_at ? formatDateTime(event.submitted_at) : '—' }}
+                </p>
+                <dl class="mt-3 grid gap-x-5 gap-y-1.5 text-sm sm:grid-cols-2">
+                  <div class="flex items-center gap-2">
+                    <lucide-icon
+                      name="calendar-clock"
+                      class="h-4 w-4 shrink-0 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <dt class="sr-only">Jadwal</dt>
+                    <dd class="truncate text-slate-700">{{ formatEventDate(event.starts_at) }}</dd>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <lucide-icon
+                      name="map-pin"
+                      class="h-4 w-4 shrink-0 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <dt class="sr-only">Lokasi</dt>
+                    <dd class="truncate text-slate-700">
+                      {{ event.venue_name || event.city || 'Lokasi belum diisi' }}
+                    </dd>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <lucide-icon
+                      name="ticket"
+                      class="h-4 w-4 shrink-0 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <dt class="sr-only">Harga</dt>
+                    <dd class="truncate text-slate-700">{{ priceLabel(event) }}</dd>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <lucide-icon
+                      name="users"
+                      class="h-4 w-4 shrink-0 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <dt class="sr-only">Kapasitas</dt>
+                    <dd class="truncate text-slate-700">
+                      {{ event.capacity > 0 ? formatNumber(event.capacity) + ' kursi' : 'Tanpa batas' }}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="flex w-full flex-wrap items-start gap-2 sm:w-auto sm:flex-col">
+                <button
+                  type="button"
+                  class="btn-primary w-full sm:w-44"
+                  [disabled]="busyId() === event.id"
+                  (click)="approve(event)"
+                >
+                  @if (busyId() === event.id && rejectId() !== event.id) {
+                    <lucide-icon
+                      name="loader-circle"
+                      class="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  }
+                  Setujui
+                </button>
+                <button
+                  type="button"
+                  class="btn-secondary w-full sm:w-44"
+                  [disabled]="busyId() === event.id"
+                  (click)="toggleReject(event)"
+                >
+                  {{ rejectId() === event.id ? 'Batal' : 'Tolak' }}
+                </button>
+                <a
+                  [routerLink]="['/events', event.id]"
+                  class="btn-quiet w-full text-mint-700 sm:w-44"
+                >
+                  Tinjau detail
+                  <lucide-icon name="arrow-right" class="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            @if (rejectId() === event.id) {
+              <div class="mt-4 border-t border-slate-100 pt-4">
+                <label class="block">
+                  <span class="field-label">
+                    Alasan penolakan untuk {{ event.organizer_name || event.created_by_name }}
+                    <span class="text-crimson-600">*</span>
+                  </span>
+                  <textarea
+                    rows="3"
+                    class="field min-h-24 py-3"
+                    [value]="rejectNote()"
+                    (input)="onNoteInput($event)"
+                    placeholder="Tuliskan apa yang perlu diperbaiki organizer."
+                    [attr.aria-invalid]="!!rejectError()"
+                  ></textarea>
+                  @if (rejectError(); as message) {
+                    <span class="field-error">{{ message }}</span>
+                  }
+                </label>
+                <div class="mt-3 flex flex-wrap justify-end gap-2">
+                  <button type="button" class="btn-secondary" (click)="closeReject()">Batal</button>
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    [disabled]="busyId() === event.id"
+                    (click)="reject(event)"
+                  >
+                    @if (busyId() === event.id) {
+                      <lucide-icon
+                        name="loader-circle"
+                        class="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    }
+                    Kirim penolakan
+                  </button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      @if (pagination(); as pageInfo) {
+        @if (pageInfo.total_pages > 1) {
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">
+              Menampilkan {{ events().length }} dari {{ formatNumber(pageInfo.total) }} pengajuan
+              · Halaman {{ pageInfo.page }} dari {{ pageInfo.total_pages }}
+            </p>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                class="btn-secondary"
+                [disabled]="pageInfo.page <= 1 || loading()"
+                (click)="goToPage(pageInfo.page - 1)"
+              >
+                <lucide-icon name="chevron-left" class="h-4 w-4" aria-hidden="true" />
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                class="btn-secondary"
+                [disabled]="pageInfo.page >= pageInfo.total_pages || loading()"
+                (click)="goToPage(pageInfo.page + 1)"
+              >
+                Berikutnya
+                <lucide-icon name="chevron-right" class="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        }
+      }
+    }
+  </div>
+}

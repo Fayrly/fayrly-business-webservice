@@ -17,6 +17,12 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: 'Ringkasan', href: '/ringkasan', icon: 'layout-dashboard' },
   {
+    label: 'Persetujuan',
+    href: '/persetujuan',
+    icon: 'badge-check',
+    permissions: [PERMISSIONS.eventApprove],
+  },
+  {
     label: 'Event Saya',
     href: '/events',
     icon: 'calendar-days',
