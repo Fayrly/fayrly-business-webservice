@@ -282,6 +282,162 @@
           }
         </section>
 
+        <section class="card" aria-labelledby="artists-title">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"
+          >
+            <div>
+              <h3 id="artists-title" class="text-sm font-semibold text-slate-900">
+                Lineup artis
+              </h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
+                Artis yang tampil di event ini. Nama artis tidak boleh sama dalam satu event.
+              </p>
+            </div>
+            @if (canWrite && editable()) {
+              <button type="button" class="btn-secondary" (click)="toggleArtistForm()">
+                <lucide-icon
+                  [name]="artistFormOpen() ? 'x' : 'plus'"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                />
+                {{ artistFormOpen() ? 'Batal' : 'Tambah artis' }}
+              </button>
+            }
+          </div>
+
+          @if (artistFormOpen()) {
+            <form
+              class="border-b border-slate-100 bg-slate-50/60 p-5"
+              (submit)="$event.preventDefault(); saveArtist()"
+            >
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block">
+                  <span class="field-label">
+                    Nama artis <span class="text-crimson-600">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    class="field"
+                    [value]="artistDraft().name"
+                    (input)="updateArtistDraft('name', $event)"
+                    placeholder="Contoh: Nadin Amizah"
+                  />
+                </label>
+                <label class="block">
+                  <span class="field-label">Peran</span>
+                  <input
+                    type="text"
+                    class="field"
+                    [value]="artistDraft().role"
+                    (input)="updateArtistDraft('role', $event)"
+                    placeholder="Headliner, pembuka, bintang tamu"
+                  />
+                </label>
+                <label class="block sm:col-span-2">
+                  <span class="field-label">URL foto</span>
+                  <input
+                    type="url"
+                    class="field"
+                    [value]="artistDraft().photo_url"
+                    (input)="updateArtistDraft('photo_url', $event)"
+                    placeholder="https://contoh.com/artis.jpg"
+                  />
+                  <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
+                </label>
+              </div>
+              @if (artistError(); as message) {
+                <p class="field-error">{{ message }}</p>
+              }
+              <div class="mt-3 flex justify-end">
+                <button type="submit" class="btn-primary" [disabled]="artistBusy()">
+                  @if (artistBusy()) {
+                    <lucide-icon
+                      name="loader-circle"
+                      class="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  }
+                  {{ editingArtistId() ? 'Simpan perubahan' : 'Tambah artis' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (artistsLoading()) {
+            <div class="grid gap-3 p-5 sm:grid-cols-2" aria-busy="true">
+              <div class="h-16 skeleton"></div>
+              <div class="h-16 skeleton"></div>
+            </div>
+          } @else if (artistsError()) {
+            <div class="p-5">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-crimson-100 bg-crimson-50 px-3.5 py-3 text-sm text-crimson-700"
+                role="alert"
+              >
+                <span>{{ artistsError() }}</span>
+                <button type="button" class="btn-secondary" (click)="loadArtists()">
+                  Coba lagi
+                </button>
+              </div>
+            </div>
+          } @else if (artists().length === 0) {
+            <div class="px-5 py-8">
+              <p class="text-sm font-medium text-slate-800">Belum ada artis</p>
+              <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                Tambahkan artis agar peserta tahu siapa yang tampil.
+              </p>
+            </div>
+          } @else {
+            <ul class="grid gap-3 p-5 sm:grid-cols-2">
+              @for (artist of artists(); track artist.id) {
+                <li class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                  @if (artist.photo_url) {
+                    <img
+                      [src]="artist.photo_url"
+                      [alt]="'Foto ' + artist.name"
+                      class="h-12 w-12 shrink-0 rounded-full object-cover"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <span
+                      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint-50 text-mint-700"
+                    >
+                      <lucide-icon name="music" class="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  }
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-slate-900">{{ artist.name }}</p>
+                    <p class="truncate text-xs text-slate-500">
+                      {{ artist.role || 'Artis' }}
+                    </p>
+                  </div>
+                  @if (canWrite && editable()) {
+                    <div class="flex shrink-0 gap-0.5">
+                      <button
+                        type="button"
+                        class="icon-button h-9 w-9"
+                        [attr.aria-label]="'Ubah artis ' + artist.name"
+                        (click)="editArtist(artist)"
+                      >
+                        <lucide-icon name="pencil" class="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-button h-9 w-9 text-crimson-700 hover:bg-crimson-50"
+                        [attr.aria-label]="'Hapus artis ' + artist.name"
+                        (click)="askRemoveArtist(artist)"
+                      >
+                        <lucide-icon name="trash-2" class="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
         <section class="card" aria-labelledby="tickets-title">
           <div
             class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"
@@ -746,6 +902,20 @@
     </div>
   </div>
 }
+
+<app-confirm-dialog
+  [open]="artistToDelete() !== null"
+  title="Hapus artis"
+  [message]="
+    artistToDelete()
+      ? 'Artis “' + artistToDelete()!.name + '” akan dihapus dari lineup event ini.'
+      : ''
+  "
+  confirmLabel="Hapus artis"
+  [busy]="artistDeleteBusy()"
+  (confirm)="confirmRemoveArtist()"
+  (cancel)="closeRemoveArtist()"
+/>
 
 <app-confirm-dialog
   [open]="pending() !== null"

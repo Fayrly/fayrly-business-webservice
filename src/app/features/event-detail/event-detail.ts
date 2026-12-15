@@ -8,6 +8,7 @@ import { ReviewService } from '../../core/api/review.service';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import {
   Event,
+  EventArtist,
   EventStatus,
   EVENT_STATUS_LABEL,
   EVENT_TYPE_LABEL,
@@ -64,6 +65,17 @@ export class EventDetailPage {
   protected readonly rejectOpen = signal(false);
   protected readonly rejectNote = signal('');
   protected readonly rejectError = signal<string | null>(null);
+
+  protected readonly artists = signal<EventArtist[]>([]);
+  protected readonly artistsLoading = signal(true);
+  protected readonly artistsError = signal<string | null>(null);
+  protected readonly artistFormOpen = signal(false);
+  protected readonly artistBusy = signal(false);
+  protected readonly artistError = signal<string | null>(null);
+  protected readonly editingArtistId = signal<string | null>(null);
+  protected readonly artistDraft = signal({ name: '', role: '', photo_url: '' });
+  protected readonly artistToDelete = signal<EventArtist | null>(null);
+  protected readonly artistDeleteBusy = signal(false);
 
   protected readonly ticketTypes = signal<TicketType[]>([]);
   protected readonly ticketsLoading = signal(true);
@@ -150,6 +162,7 @@ export class EventDetailPage {
       this.notice.set('Draf event berhasil disimpan.');
     }
     this.load();
+    this.loadArtists();
     this.loadTicketTypes();
     this.loadReviews(1, true);
   }
@@ -165,6 +178,124 @@ export class EventDetailPage {
       error: (error: unknown) => {
         this.error.set(errorMessage(error));
         this.loading.set(false);
+      },
+    });
+  }
+
+  protected loadArtists(): void {
+    this.artistsLoading.set(true);
+    this.artistsError.set(null);
+    this.eventsApi.listArtists(this.eventId).subscribe({
+      next: (artists) => {
+        this.artists.set(artists);
+        this.artistsLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.artistsError.set(errorMessage(error));
+        this.artistsLoading.set(false);
+      },
+    });
+  }
+
+  protected toggleArtistForm(): void {
+    if (this.artistFormOpen()) {
+      this.closeArtistForm();
+      return;
+    }
+    this.editingArtistId.set(null);
+    this.artistDraft.set({ name: '', role: '', photo_url: '' });
+    this.artistError.set(null);
+    this.artistFormOpen.set(true);
+  }
+
+  protected editArtist(artist: EventArtist): void {
+    this.editingArtistId.set(artist.id);
+    this.artistDraft.set({
+      name: artist.name,
+      role: artist.role,
+      photo_url: artist.photo_url,
+    });
+    this.artistError.set(null);
+    this.artistFormOpen.set(true);
+  }
+
+  protected closeArtistForm(): void {
+    this.artistFormOpen.set(false);
+    this.editingArtistId.set(null);
+    this.artistError.set(null);
+  }
+
+  protected updateArtistDraft(field: 'name' | 'role' | 'photo_url', input: globalThis.Event): void {
+    const value = (input.target as HTMLInputElement).value;
+    this.artistDraft.update((draft) => ({ ...draft, [field]: value }));
+    this.artistError.set(null);
+  }
+
+  protected saveArtist(): void {
+    if (this.artistBusy()) {
+      return;
+    }
+    const draft = this.artistDraft();
+    const name = draft.name.trim();
+    if (!name) {
+      this.artistError.set('Nama artis wajib diisi.');
+      return;
+    }
+    const payload = { name, role: draft.role.trim(), photo_url: draft.photo_url.trim() };
+    const editingId = this.editingArtistId();
+    this.artistBusy.set(true);
+    const request = editingId
+      ? this.eventsApi.updateArtist(this.eventId, editingId, payload)
+      : this.eventsApi.createArtist(this.eventId, payload);
+    request.subscribe({
+      next: ({ data }) => {
+        this.artistBusy.set(false);
+        this.artistFormOpen.set(false);
+        this.editingArtistId.set(null);
+        this.artistDraft.set({ name: '', role: '', photo_url: '' });
+        this.artists.update((artists) =>
+          editingId
+            ? artists.map((artist) => (artist.id === data.id ? data : artist))
+            : [...artists, data],
+        );
+        this.notice.set(
+          editingId ? `Data artis “${data.name}” diperbarui.` : `Artis “${data.name}” ditambahkan.`,
+        );
+      },
+      error: (error: unknown) => {
+        this.artistBusy.set(false);
+        this.artistError.set(errorMessage(error));
+      },
+    });
+  }
+
+  protected askRemoveArtist(artist: EventArtist): void {
+    this.artistToDelete.set(artist);
+  }
+
+  protected closeRemoveArtist(): void {
+    if (!this.artistDeleteBusy()) {
+      this.artistToDelete.set(null);
+    }
+  }
+
+  protected confirmRemoveArtist(): void {
+    const artist = this.artistToDelete();
+    if (!artist || this.artistDeleteBusy()) {
+      return;
+    }
+    this.artistDeleteBusy.set(true);
+    this.eventsApi.removeArtist(this.eventId, artist.id).subscribe({
+      next: () => {
+        this.artistDeleteBusy.set(false);
+        this.artistToDelete.set(null);
+        this.artists.update((artists) => artists.filter((item) => item.id !== artist.id));
+        this.notice.set(`Artis “${artist.name}” dihapus dari lineup.`);
+      },
+      error: (error: unknown) => {
+        this.artistDeleteBusy.set(false);
+        this.artistToDelete.set(null);
+        this.actionError.set(errorMessage(error));
       },
     });
   }
