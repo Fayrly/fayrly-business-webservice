@@ -22,6 +22,7 @@ import {
 } from '../../core/models/event.model';
 import { ApiError } from '../../core/models/api-error.model';
 import { errorMessage } from '../../core/util/errors';
+import { isAllowedImageSource } from '../../core/util/image-url';
 import {
   formatEventDate,
   formatPriceRange,
@@ -29,6 +30,7 @@ import {
   wibInputToIso,
 } from '../../core/util/format';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
+import { ImageUpload } from '../../shared/ui/image-upload/image-upload';
 import { StatusBadge } from '../../shared/ui/status-badge/status-badge';
 
 type Step = 1 | 2 | 3 | 4 | 5;
@@ -59,7 +61,14 @@ interface LineupItem {
 
 @Component({
   selector: 'app-event-form',
-  imports: [ReactiveFormsModule, RouterLink, LucideAngularModule, ErrorState, StatusBadge],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    LucideAngularModule,
+    ErrorState,
+    StatusBadge,
+    ImageUpload,
+  ],
   templateUrl: './event-form.html',
 })
 export class EventFormPage implements HasUnsavedChanges {
@@ -123,7 +132,7 @@ export class EventFormPage implements HasUnsavedChanges {
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
       type: ['concert' as EventType, [Validators.required]],
       description: ['', [Validators.maxLength(20000)]],
-      cover_image_url: ['', [Validators.maxLength(500), urlValidator]],
+      cover_image_url: ['', [Validators.maxLength(500)]],
       tags: ['', [tagsValidator]],
       venue_name: ['', [Validators.maxLength(200)]],
       venue_address: ['', [Validators.maxLength(500)]],
@@ -273,6 +282,19 @@ export class EventFormPage implements HasUnsavedChanges {
         this.loading.set(false);
       },
     });
+  }
+
+  protected setCoverImage(url: string): void {
+    const control = this.form.controls.cover_image_url;
+    control.setValue(url);
+    control.markAsDirty();
+    control.markAsTouched();
+    this.clearServerErrors();
+  }
+
+  protected setLineupPhoto(url: string): void {
+    this.lineupDraft.update((draft) => ({ ...draft, photo_url: url }));
+    this.lineupError.set(null);
   }
 
   protected setLineupMode(mode: 'catalog' | 'custom'): void {
@@ -485,7 +507,7 @@ export class EventFormPage implements HasUnsavedChanges {
       return `${label} tidak boleh lebih dari ${errors['max'].max}.`;
     }
     if (errors['url']) {
-      return 'Gunakan URL gambar yang lengkap, misalnya https://contoh.com/poster.jpg.';
+      return 'Gambar tidak valid. Unggah ulang gambar.';
     }
     if (errors['integer']) {
       return 'Gunakan angka bulat.';
@@ -714,8 +736,8 @@ function validateArtistFields(name: string, photoUrl: string): string | null {
   if (name.length > 120) {
     return 'Nama artis maksimal 120 karakter.';
   }
-  if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) {
-    return 'Gunakan URL gambar yang lengkap, misalnya https://contoh.com/artis.jpg.';
+  if (!isAllowedImageSource(photoUrl)) {
+    return 'Gambar tidak valid. Unggah ulang gambar.';
   }
   return null;
 }
@@ -725,14 +747,6 @@ function splitTags(value: string | null | undefined): string[] {
     .split(',')
     .map((tag) => tag.trim())
     .filter(Boolean);
-}
-
-function urlValidator(control: AbstractControl): ValidationErrors | null {
-  const value = String(control.value ?? '').trim();
-  if (!value) {
-    return null;
-  }
-  return /^https?:\/\/\S+$/i.test(value) ? null : { url: true };
 }
 
 function tagsValidator(control: AbstractControl): ValidationErrors | null {

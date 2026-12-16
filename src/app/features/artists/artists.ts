@@ -3,13 +3,15 @@ import { LucideAngularModule } from 'lucide-angular';
 import { EventService } from '../../core/api/event.service';
 import { CatalogArtist } from '../../core/models/event.model';
 import { errorMessage } from '../../core/util/errors';
+import { isAllowedImageSource } from '../../core/util/image-url';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
+import { ImageUpload } from '../../shared/ui/image-upload/image-upload';
 
 @Component({
   selector: 'app-artists',
-  imports: [LucideAngularModule, EmptyState, ErrorState, ConfirmDialog],
+  imports: [LucideAngularModule, EmptyState, ErrorState, ConfirmDialog, ImageUpload],
   templateUrl: './artists.html',
 })
 export class ArtistsPage {
@@ -93,6 +95,11 @@ export class ArtistsPage {
     this.formError.set(null);
   }
 
+  protected setPhotoUrl(url: string): void {
+    this.draft.update((draft) => ({ ...draft, photo_url: url }));
+    this.formError.set(null);
+  }
+
   protected save(): void {
     if (this.busy()) {
       return;
@@ -108,8 +115,8 @@ export class ArtistsPage {
       this.formError.set('Nama artis maksimal 120 karakter.');
       return;
     }
-    if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) {
-      this.formError.set('Gunakan URL gambar yang lengkap, misalnya https://contoh.com/artis.jpg.');
+    if (!isAllowedImageSource(photoUrl)) {
+      this.formError.set('Gambar tidak valid. Unggah ulang gambar.');
       return;
     }
     this.busy.set(true);

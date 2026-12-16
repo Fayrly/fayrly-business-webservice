@@ -135,6 +135,12 @@ export interface CatalogArtistPayload {
   photo_url: string;
 }
 
+export interface UploadedImage {
+  url: string;
+  content_type: string;
+  size: number;
+}
+
 export interface TicketType {
   id: string;
   event_id: string;

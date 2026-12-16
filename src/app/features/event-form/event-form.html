@@ -205,22 +205,18 @@
                   </label>
 
                   <div class="sm:col-span-2">
-                    <label class="block">
-                      <span class="field-label">URL poster</span>
-                      <input
-                        type="url"
-                        class="field"
-                        formControlName="cover_image_url"
-                        placeholder="https://contoh.com/poster.jpg"
-                        [attr.aria-invalid]="!!errorFor('cover_image_url', 'URL poster')"
-                      />
-                      @if (errorFor('cover_image_url', 'URL poster'); as message) {
-                        <span class="field-error">{{ message }}</span>
-                      }
-                    </label>
+                    <span class="field-label">Poster event</span>
+                    <app-image-upload
+                      [value]="form.controls.cover_image_url.value"
+                      alt="Pratinjau poster event"
+                      (valueChange)="setCoverImage($event)"
+                    />
+                    @if (errorFor('cover_image_url', 'Poster event'); as message) {
+                      <span class="field-error">{{ message }}</span>
+                    }
                     <p class="field-hint">
-                      Unggah poster belum tersedia di dashboard ini. Tempel URL gambar publik
-                      (JPG/PNG/WebP) agar poster tampil di halaman event.
+                      Unggah poster JPG, PNG, atau WebP maksimal 5 MB agar tampil di halaman
+                      event.
                     </p>
                   </div>
                 </div>
@@ -440,7 +436,7 @@
                   @if (editingLineupKey()) {
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                       <p class="text-sm font-medium text-slate-900">Ubah artis lineup</p>
-                      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div class="mt-3 grid gap-3">
                         <label class="block">
                           <span class="field-label">
                             Nama artis <span class="text-crimson-600">*</span>
@@ -455,17 +451,14 @@
                             maxlength="120"
                           />
                         </label>
-                        <label class="block">
-                          <span class="field-label">URL gambar</span>
-                          <input
-                            type="url"
-                            class="field"
+                        <div class="block">
+                          <span class="field-label">Gambar artis</span>
+                          <app-image-upload
                             [value]="lineupDraft().photo_url"
-                            (input)="updateLineupDraft('photo_url', $event)"
-                            (keydown.enter)="$event.preventDefault(); submitLineup()"
-                            placeholder="https://contoh.com/artis.jpg"
+                            alt="Pratinjau gambar artis"
+                            (valueChange)="setLineupPhoto($event)"
                           />
-                        </label>
+                        </div>
                       </div>
                       @if (lineupError(); as message) {
                         <p class="field-error">{{ message }}</p>
@@ -557,7 +550,7 @@
                           }
                         </div>
                       } @else {
-                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div class="mt-3 grid gap-3">
                           <label class="block">
                             <span class="field-label">
                               Nama artis <span class="text-crimson-600">*</span>
@@ -572,18 +565,14 @@
                               maxlength="120"
                             />
                           </label>
-                          <label class="block">
-                            <span class="field-label">URL gambar</span>
-                            <input
-                              type="url"
-                              class="field"
+                          <div class="block">
+                            <span class="field-label">Gambar artis</span>
+                            <app-image-upload
                               [value]="lineupDraft().photo_url"
-                              (input)="updateLineupDraft('photo_url', $event)"
-                              (keydown.enter)="$event.preventDefault(); submitLineup()"
-                              placeholder="https://contoh.com/artis.jpg"
+                              alt="Pratinjau gambar artis"
+                              (valueChange)="setLineupPhoto($event)"
                             />
-                            <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
-                          </label>
+                          </div>
                         </div>
                       }
 

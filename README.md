@@ -90,6 +90,7 @@ Event:
 - `POST /api/v1/events/:id/submit` (ajukan persetujuan)
 - `GET /api/v1/events/approvals?page&page_size` (antrean admin, butuh `event:approve`)
 - `POST /api/v1/events/:id/approval` (`approved`/`rejected` + `notes`)
+- `POST /api/v1/uploads` (unggah gambar multipart `file`: JPG/PNG/WebP, maks. 5 MB)
 - `GET /api/v1/artists?q` (daftar artis Fayrly)
 - `POST /api/v1/artists` (butuh `artist:write`)
 - `PATCH /api/v1/artists/:artist_id` (butuh `artist:write`)
@@ -134,7 +135,7 @@ src/app/
 
 - **Promo/voucher**: belum ada field maupun endpoint. Halaman Harga & Promo menandainya "Segera hadir"; harga tiket diatur di langkah Tiket pada form event.
 - **Pesanan dan penjualan**: tidak ada endpoint pesanan/penjualan untuk dashboard, jadi tidak ada angka pendapatan. Jenis tiket tersedia lewat endpoint `ticket-types` (harga, kapasitas, terjual, reservasi, tersedia) dan diatur di detail event. Metrik lain yang tampil hanya yang benar-benar tersedia: jumlah event, status, kapasitas, ulasan/rating, donasi (dari target & terkumpul event amal), dan antrean laporan.
-- **Unggah poster**: hanya URL poster; tidak ada endpoint upload.
+- **Unggah gambar**: poster event, gambar artis lineup, dan gambar artis Fayrly diunggah lewat `POST /api/v1/uploads` (JPG/PNG/WebP, maks. 5 MB). File disimpan di disk VPS pada volume Docker `uploads-data`; belum ada CDN atau pembersihan gambar yang tidak dipakai.
 - **Check-in peserta**: belum tersedia. Backend sudah menyimpan satu baris `event_tickets` per peserta (token QR, `checked_in_at`, `checked_in_by`), tetapi endpoint check-in dan app panitia belum dibuat, jadi dashboard belum menampilkan data ini.
 - **Unpublish**: event terbit tidak bisa kembali ke draf; hanya pembatalan.
 - **Edit setelah terbit**: organizer tetap bisa mengubah detail event yang sudah terbit selama belum selesai/dibatalkan. Event yang menunggu persetujuan terkunci sampai admin meninjau.

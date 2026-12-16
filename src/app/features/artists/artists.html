@@ -67,7 +67,7 @@
             {{ editingId() ? 'Ubah artis' : 'Tambah artis' }}
           </h3>
           <p class="mt-0.5 text-xs text-slate-500">
-            Cukup isi nama dan URL gambar artis.
+            Cukup isi nama dan unggah gambar artis.
           </p>
         </div>
         <form class="p-5" (submit)="$event.preventDefault(); save()">
@@ -85,29 +85,15 @@
                 maxlength="120"
               />
             </label>
-            <label class="block">
-              <span class="field-label">URL gambar</span>
-              <input
-                type="url"
-                class="field"
+            <div class="block">
+              <span class="field-label">Gambar artis</span>
+              <app-image-upload
                 [value]="draft().photo_url"
-                (input)="updateDraft('photo_url', $event)"
-                placeholder="https://contoh.com/artis.jpg"
-              />
-              <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
-            </label>
-          </div>
-
-          @if (draft().photo_url.trim().startsWith('http')) {
-            <div class="mt-4 flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-              <img
-                [src]="draft().photo_url.trim()"
                 alt="Pratinjau gambar artis"
-                class="h-14 w-14 shrink-0 rounded-full object-cover"
+                (valueChange)="setPhotoUrl($event)"
               />
-              <p class="text-xs text-slate-500">Pratinjau gambar artis.</p>
             </div>
-          }
+          </div>
 
           @if (formError()) {
             <p class="field-error mt-3">{{ formError() }}</p>

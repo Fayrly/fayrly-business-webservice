@@ -19,6 +19,7 @@ import {
 import { Review, ReviewSummary } from '../../core/models/review.model';
 import { errorMessage } from '../../core/util/errors';
 import { isEventEnded } from '../../core/util/event-status';
+import { isAllowedImageSource } from '../../core/util/image-url';
 import {
   formatDateTime,
   formatEventDate,
@@ -30,6 +31,7 @@ import {
 } from '../../core/util/format';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog/confirm-dialog';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
+import { ImageUpload } from '../../shared/ui/image-upload/image-upload';
 import { StatusBadge } from '../../shared/ui/status-badge/status-badge';
 
 type PendingKind = 'cancel' | 'delete';
@@ -38,7 +40,7 @@ const REVIEW_PAGE_SIZE = 5;
 
 @Component({
   selector: 'app-event-detail',
-  imports: [RouterLink, LucideAngularModule, StatusBadge, ErrorState, ConfirmDialog],
+  imports: [RouterLink, LucideAngularModule, StatusBadge, ErrorState, ConfirmDialog, ImageUpload],
   templateUrl: './event-detail.html',
 })
 export class EventDetailPage {
@@ -265,6 +267,11 @@ export class EventDetailPage {
     this.artistError.set(null);
   }
 
+  protected setArtistPhoto(url: string): void {
+    this.artistDraft.update((draft) => ({ ...draft, photo_url: url }));
+    this.artistError.set(null);
+  }
+
   protected saveArtist(): void {
     if (this.artistBusy()) {
       return;
@@ -291,10 +298,8 @@ export class EventDetailPage {
         this.artistError.set('Nama artis maksimal 120 karakter.');
         return;
       }
-      if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) {
-        this.artistError.set(
-          'Gunakan URL gambar yang lengkap, misalnya https://contoh.com/artis.jpg.',
-        );
+      if (!isAllowedImageSource(photoUrl)) {
+        this.artistError.set('Gambar tidak valid. Unggah ulang gambar.');
         return;
       }
       payload = { name, photo_url: photoUrl };

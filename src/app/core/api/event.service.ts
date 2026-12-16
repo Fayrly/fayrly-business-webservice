@@ -13,6 +13,7 @@ import {
   EventQuery,
   EventStatus,
   TicketType,
+  UploadedImage,
 } from '../models/event.model';
 import { ListResponse } from '../models/pagination.model';
 
@@ -99,6 +100,12 @@ export class EventService {
       `/events/${eventId}/ticket-types/${ticketTypeId}`,
       { capacity },
     );
+  }
+
+  uploadImage(file: File): Observable<{ data: UploadedImage }> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<{ data: UploadedImage }>('/uploads', body);
   }
 
   listCatalogArtists(query = ''): Observable<CatalogArtist[]> {
