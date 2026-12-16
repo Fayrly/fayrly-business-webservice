@@ -291,7 +291,7 @@
                 Lineup artis
               </h3>
               <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Artis yang tampil di event ini. Nama artis tidak boleh sama dalam satu event.
+                Pilih artis yang terdaftar di Fayrly atau tambah artis baru untuk event ini.
               </p>
             </div>
             @if (canWrite && editable()) {
@@ -311,45 +311,149 @@
               class="border-b border-slate-100 bg-slate-50/60 p-5"
               (submit)="$event.preventDefault(); saveArtist()"
             >
-              <div class="grid gap-3 sm:grid-cols-2">
-                <label class="block">
-                  <span class="field-label">
-                    Nama artis <span class="text-crimson-600">*</span>
-                  </span>
-                  <input
-                    type="text"
-                    class="field"
-                    [value]="artistDraft().name"
-                    (input)="updateArtistDraft('name', $event)"
-                    placeholder="Contoh: Nadin Amizah"
-                  />
-                </label>
-                <label class="block">
-                  <span class="field-label">Peran</span>
-                  <input
-                    type="text"
-                    class="field"
-                    [value]="artistDraft().role"
-                    (input)="updateArtistDraft('role', $event)"
-                    placeholder="Headliner, pembuka, bintang tamu"
-                  />
-                </label>
-                <label class="block sm:col-span-2">
-                  <span class="field-label">URL foto</span>
-                  <input
-                    type="url"
-                    class="field"
-                    [value]="artistDraft().photo_url"
-                    (input)="updateArtistDraft('photo_url', $event)"
-                    placeholder="https://contoh.com/artis.jpg"
-                  />
-                  <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
-                </label>
-              </div>
+              @if (editingArtistId()) {
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <label class="block">
+                    <span class="field-label">
+                      Nama artis <span class="text-crimson-600">*</span>
+                    </span>
+                    <input
+                      type="text"
+                      class="field"
+                      [value]="artistDraft().name"
+                      (input)="updateArtistDraft('name', $event)"
+                      placeholder="Contoh: Nadin Amizah"
+                      maxlength="120"
+                    />
+                  </label>
+                  <label class="block">
+                    <span class="field-label">URL gambar</span>
+                    <input
+                      type="url"
+                      class="field"
+                      [value]="artistDraft().photo_url"
+                      (input)="updateArtistDraft('photo_url', $event)"
+                      placeholder="https://contoh.com/artis.jpg"
+                    />
+                    <span class="field-hint">Perubahan hanya untuk lineup event ini.</span>
+                  </label>
+                </div>
+              } @else {
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Cara menambah artis">
+                  <button
+                    type="button"
+                    class="min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors"
+                    [class]="
+                      artistMode() === 'catalog'
+                        ? 'border-mint-700 bg-mint-50 text-mint-800'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    (click)="setArtistMode('catalog')"
+                  >
+                    Pilih dari Fayrly
+                  </button>
+                  <button
+                    type="button"
+                    class="min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors"
+                    [class]="
+                      artistMode() === 'custom'
+                        ? 'border-mint-700 bg-mint-50 text-mint-800'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    (click)="setArtistMode('custom')"
+                  >
+                    Artis baru
+                  </button>
+                </div>
+
+                @if (artistMode() === 'catalog') {
+                  <div class="mt-3">
+                    @if (catalogError(); as message) {
+                      <p class="field-error">{{ message }}</p>
+                    } @else if (catalogArtists().length === 0) {
+                      <p class="text-sm text-slate-500">
+                        Belum ada artis terdaftar di Fayrly. Tambahkan sebagai artis baru.
+                      </p>
+                    } @else {
+                      <label class="block">
+                        <span class="field-label">
+                          Artis terdaftar <span class="text-crimson-600">*</span>
+                        </span>
+                        <select
+                          class="field"
+                          [value]="selectedCatalogId()"
+                          (change)="selectCatalogArtist($event)"
+                        >
+                          <option value="">Pilih artis</option>
+                          @for (artist of catalogArtists(); track artist.id) {
+                            <option [value]="artist.id">{{ artist.name }}</option>
+                          }
+                        </select>
+                      </label>
+                      @if (selectedCatalog(); as catalogArtist) {
+                        <div
+                          class="mt-3 flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3"
+                        >
+                          @if (catalogArtist.photo_url) {
+                            <img
+                              [src]="catalogArtist.photo_url"
+                              [alt]="'Foto ' + catalogArtist.name"
+                              class="h-12 w-12 shrink-0 rounded-full object-cover"
+                            />
+                          } @else {
+                            <span
+                              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint-50 text-mint-700"
+                            >
+                              <lucide-icon name="music" class="h-5 w-5" aria-hidden="true" />
+                            </span>
+                          }
+                          <p class="text-sm font-medium text-slate-900">{{ catalogArtist.name }}</p>
+                        </div>
+                      }
+                    }
+                  </div>
+                } @else {
+                  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label class="block">
+                      <span class="field-label">
+                        Nama artis <span class="text-crimson-600">*</span>
+                      </span>
+                      <input
+                        type="text"
+                        class="field"
+                        [value]="artistDraft().name"
+                        (input)="updateArtistDraft('name', $event)"
+                        placeholder="Contoh: Nadin Amizah"
+                        maxlength="120"
+                      />
+                    </label>
+                    <label class="block">
+                      <span class="field-label">URL gambar</span>
+                      <input
+                        type="url"
+                        class="field"
+                        [value]="artistDraft().photo_url"
+                        (input)="updateArtistDraft('photo_url', $event)"
+                        placeholder="https://contoh.com/artis.jpg"
+                      />
+                      <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
+                    </label>
+                  </div>
+                }
+              }
+
               @if (artistError(); as message) {
                 <p class="field-error">{{ message }}</p>
               }
-              <div class="mt-3 flex justify-end">
+              <div class="mt-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  class="btn-quiet"
+                  [disabled]="artistBusy()"
+                  (click)="closeArtistForm()"
+                >
+                  Batal
+                </button>
                 <button type="submit" class="btn-primary" [disabled]="artistBusy()">
                   @if (artistBusy()) {
                     <lucide-icon
@@ -358,7 +462,7 @@
                       aria-hidden="true"
                     />
                   }
-                  {{ editingArtistId() ? 'Simpan perubahan' : 'Tambah artis' }}
+                  {{ editingArtistId() ? 'Simpan perubahan' : 'Tambah ke lineup' }}
                 </button>
               </div>
             </form>
@@ -411,7 +515,7 @@
                   <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-slate-900">{{ artist.name }}</p>
                     <p class="truncate text-xs text-slate-500">
-                      {{ artist.role || 'Artis' }}
+                      {{ artist.catalog_artist_id ? 'Terdaftar di Fayrly' : 'Artis event' }}
                     </p>
                   </div>
                   @if (canWrite && editable()) {

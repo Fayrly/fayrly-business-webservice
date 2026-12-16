@@ -7,8 +7,10 @@ import { EventService } from '../../core/api/event.service';
 import { ReviewService } from '../../core/api/review.service';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import {
+  CatalogArtist,
   Event,
   EventArtist,
+  EventArtistPayload,
   EventStatus,
   EVENT_STATUS_LABEL,
   EVENT_TYPE_LABEL,
@@ -73,9 +75,16 @@ export class EventDetailPage {
   protected readonly artistBusy = signal(false);
   protected readonly artistError = signal<string | null>(null);
   protected readonly editingArtistId = signal<string | null>(null);
-  protected readonly artistDraft = signal({ name: '', role: '', photo_url: '' });
+  protected readonly artistDraft = signal({ name: '', photo_url: '' });
   protected readonly artistToDelete = signal<EventArtist | null>(null);
   protected readonly artistDeleteBusy = signal(false);
+  protected readonly catalogArtists = signal<CatalogArtist[]>([]);
+  protected readonly catalogError = signal<string | null>(null);
+  protected readonly artistMode = signal<'catalog' | 'custom'>('catalog');
+  protected readonly selectedCatalogId = signal('');
+  protected readonly selectedCatalog = computed(
+    () => this.catalogArtists().find((artist) => artist.id === this.selectedCatalogId()) ?? null,
+  );
 
   protected readonly ticketTypes = signal<TicketType[]>([]);
   protected readonly ticketsLoading = signal(true);
@@ -163,8 +172,21 @@ export class EventDetailPage {
     }
     this.load();
     this.loadArtists();
+    this.loadCatalogArtists();
     this.loadTicketTypes();
     this.loadReviews(1, true);
+  }
+
+  protected loadCatalogArtists(): void {
+    this.catalogError.set(null);
+    this.eventsApi.listCatalogArtists().subscribe({
+      next: (artists) => {
+        this.catalogArtists.set(artists);
+      },
+      error: (error: unknown) => {
+        this.catalogError.set(errorMessage(error));
+      },
+    });
   }
 
   protected load(): void {
@@ -203,18 +225,29 @@ export class EventDetailPage {
       return;
     }
     this.editingArtistId.set(null);
-    this.artistDraft.set({ name: '', role: '', photo_url: '' });
+    this.artistMode.set(this.catalogArtists().length > 0 ? 'catalog' : 'custom');
+    this.selectedCatalogId.set('');
+    this.artistDraft.set({ name: '', photo_url: '' });
     this.artistError.set(null);
+    if (this.catalogArtists().length === 0 && !this.catalogError()) {
+      this.loadCatalogArtists();
+    }
     this.artistFormOpen.set(true);
+  }
+
+  protected setArtistMode(mode: 'catalog' | 'custom'): void {
+    this.artistMode.set(mode);
+    this.artistError.set(null);
+  }
+
+  protected selectCatalogArtist(input: globalThis.Event): void {
+    this.selectedCatalogId.set((input.target as HTMLSelectElement).value);
+    this.artistError.set(null);
   }
 
   protected editArtist(artist: EventArtist): void {
     this.editingArtistId.set(artist.id);
-    this.artistDraft.set({
-      name: artist.name,
-      role: artist.role,
-      photo_url: artist.photo_url,
-    });
+    this.artistDraft.set({ name: artist.name, photo_url: artist.photo_url });
     this.artistError.set(null);
     this.artistFormOpen.set(true);
   }
@@ -222,10 +255,11 @@ export class EventDetailPage {
   protected closeArtistForm(): void {
     this.artistFormOpen.set(false);
     this.editingArtistId.set(null);
+    this.selectedCatalogId.set('');
     this.artistError.set(null);
   }
 
-  protected updateArtistDraft(field: 'name' | 'role' | 'photo_url', input: globalThis.Event): void {
+  protected updateArtistDraft(field: 'name' | 'photo_url', input: globalThis.Event): void {
     const value = (input.target as HTMLInputElement).value;
     this.artistDraft.update((draft) => ({ ...draft, [field]: value }));
     this.artistError.set(null);
@@ -235,14 +269,37 @@ export class EventDetailPage {
     if (this.artistBusy()) {
       return;
     }
+    const editingId = this.editingArtistId();
     const draft = this.artistDraft();
     const name = draft.name.trim();
-    if (!name) {
-      this.artistError.set('Nama artis wajib diisi.');
-      return;
+    const photoUrl = draft.photo_url.trim();
+    let payload: EventArtistPayload;
+
+    if (!editingId && this.artistMode() === 'catalog') {
+      const catalogId = this.selectedCatalogId();
+      if (!catalogId) {
+        this.artistError.set('Pilih artis dari daftar Fayrly atau tambah artis baru.');
+        return;
+      }
+      payload = { artist_id: catalogId };
+    } else {
+      if (!name) {
+        this.artistError.set('Nama artis wajib diisi.');
+        return;
+      }
+      if (name.length > 120) {
+        this.artistError.set('Nama artis maksimal 120 karakter.');
+        return;
+      }
+      if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) {
+        this.artistError.set(
+          'Gunakan URL gambar yang lengkap, misalnya https://contoh.com/artis.jpg.',
+        );
+        return;
+      }
+      payload = { name, photo_url: photoUrl };
     }
-    const payload = { name, role: draft.role.trim(), photo_url: draft.photo_url.trim() };
-    const editingId = this.editingArtistId();
+
     this.artistBusy.set(true);
     const request = editingId
       ? this.eventsApi.updateArtist(this.eventId, editingId, payload)
@@ -252,7 +309,8 @@ export class EventDetailPage {
         this.artistBusy.set(false);
         this.artistFormOpen.set(false);
         this.editingArtistId.set(null);
-        this.artistDraft.set({ name: '', role: '', photo_url: '' });
+        this.selectedCatalogId.set('');
+        this.artistDraft.set({ name: '', photo_url: '' });
         this.artists.update((artists) =>
           editingId
             ? artists.map((artist) => (artist.id === data.id ? data : artist))

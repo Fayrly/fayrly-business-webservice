@@ -56,6 +56,13 @@ export const routes: Routes = [
           import('./features/approvals/approvals').then((m) => m.ApprovalsPage),
       },
       {
+        path: 'artis',
+        title: 'Daftar Artis',
+        canActivate: [permissionGuard([PERMISSIONS.artistWrite])],
+        loadComponent: () =>
+          import('./features/artists/artists').then((m) => m.ArtistsPage),
+      },
+      {
         path: 'events',
         title: 'Event Saya',
         canActivate: [permissionGuard([PERMISSIONS.eventRead])],

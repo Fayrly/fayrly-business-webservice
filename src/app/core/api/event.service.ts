@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 import {
   ApprovalDecision,
+  CatalogArtist,
+  CatalogArtistPayload,
   CreateTicketTypePayload,
   Event,
   EventArtist,
@@ -97,6 +99,31 @@ export class EventService {
       `/events/${eventId}/ticket-types/${ticketTypeId}`,
       { capacity },
     );
+  }
+
+  listCatalogArtists(query = ''): Observable<CatalogArtist[]> {
+    let params = new HttpParams();
+    if (query.trim()) {
+      params = params.set('q', query.trim());
+    }
+    return this.http
+      .get<{ data: CatalogArtist[] }>('/artists', { params })
+      .pipe(map((response) => response.data));
+  }
+
+  createCatalogArtist(payload: CatalogArtistPayload): Observable<{ data: CatalogArtist }> {
+    return this.http.post<{ data: CatalogArtist }>('/artists', payload);
+  }
+
+  updateCatalogArtist(
+    artistId: string,
+    payload: CatalogArtistPayload,
+  ): Observable<{ data: CatalogArtist }> {
+    return this.http.patch<{ data: CatalogArtist }>(`/artists/${artistId}`, payload);
+  }
+
+  removeCatalogArtist(artistId: string): Observable<void> {
+    return this.http.delete<void>(`/artists/${artistId}`);
   }
 
   listArtists(eventId: string): Observable<EventArtist[]> {

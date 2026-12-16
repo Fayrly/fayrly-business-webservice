@@ -79,6 +79,7 @@ export interface EventPayload {
   currency: string;
   beneficiary?: string;
   donation_target?: number;
+  artists?: EventArtistInput[];
 }
 
 export const EVENT_TYPE_LABEL: Record<EventType, string> = {
@@ -105,16 +106,32 @@ export const EVENT_APPROVAL_LABEL: Record<EventApprovalStatus, string> = {
 export interface EventArtist {
   id: string;
   event_id: string;
+  catalog_artist_id?: string | null;
   name: string;
-  role: string;
+  role?: string;
   photo_url: string;
   created_at: string;
   updated_at: string;
 }
 
-export interface EventArtistPayload {
+export interface EventArtistInput {
+  artist_id?: string;
+  name?: string;
+  photo_url?: string;
+}
+
+export type EventArtistPayload = EventArtistInput;
+
+export interface CatalogArtist {
+  id: string;
   name: string;
-  role: string;
+  photo_url: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CatalogArtistPayload {
+  name: string;
   photo_url: string;
 }
 

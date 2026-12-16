@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   eventDelete: 'event:delete',
   eventPublish: 'event:publish',
   eventApprove: 'event:approve',
+  artistWrite: 'artist:write',
   reportRead: 'report:read',
   reportWrite: 'report:write',
   reportDelete: 'report:delete',
@@ -25,6 +26,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'event:delete': 'Menghapus event',
   'event:publish': 'Menerbitkan event',
   'event:approve': 'Menyetujui publikasi event',
+  'artist:write': 'Mengelola daftar artis',
   'report:read': 'Melihat laporan',
   'report:write': 'Menulis laporan',
   'report:delete': 'Menghapus laporan',
@@ -39,6 +41,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
 const RESOURCE_LABELS: Record<string, string> = {
   event: 'Event',
   events: 'Event',
+  artists: 'Artis',
   report: 'Laporan',
   reports: 'Laporan',
   user: 'Pengguna',

@@ -5,7 +5,7 @@
     <div class="h-[32rem] skeleton"></div>
   </div>
 } @else if (loadError()) {
-  <app-error-state [message]="loadError()!" (retry)="editingId && loadEvent(editingId)" />
+  <app-error-state [message]="loadError()!" (retry)="editingId() && loadEvent(editingId()!)" />
 } @else if (locked()) {
   @if (event(); as lockedEvent) {
     <div class="card p-6">
@@ -48,7 +48,7 @@
         </a>
         <div class="mt-1 flex flex-wrap items-center gap-2">
           <h2 class="text-xl font-semibold text-slate-900 sm:text-2xl">
-            {{ isNew ? 'Buat event' : 'Ubah event' }}
+            {{ isNew() ? 'Buat event' : 'Ubah event' }}
           </h2>
           @if (event(); as current) {
             <app-status-badge [status]="current.status" kind="event" />
@@ -59,8 +59,8 @@
           sudah siap.
         </p>
       </div>
-      @if (!isNew && editingId) {
-        <a [routerLink]="['/events', editingId]" class="btn-secondary">
+      @if (!isNew() && editingId()) {
+        <a [routerLink]="['/events', editingId()!]" class="btn-secondary">
           Lihat detail
         </a>
       }
@@ -140,7 +140,7 @@
         <div class="card">
           <div class="border-b border-slate-100 px-5 py-4">
             <h3 class="text-sm font-semibold text-slate-900">
-              Langkah {{ step() }} dari 4 · {{ steps[step() - 1].label }}
+              Langkah {{ step() }} dari 5 · {{ steps[step() - 1].label }}
             </h3>
           </div>
 
@@ -431,6 +431,233 @@
               }
 
               @case (4) {
+                <div class="space-y-4">
+                  <p class="text-xs leading-relaxed text-slate-500">
+                    Pilih artis yang sudah terdaftar di Fayrly, atau tambah artis baru untuk
+                    event ini. Cukup isi nama dan gambar. Lineup bisa diubah lagi nanti.
+                  </p>
+
+                  @if (editingLineupKey()) {
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      <p class="text-sm font-medium text-slate-900">Ubah artis lineup</p>
+                      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label class="block">
+                          <span class="field-label">
+                            Nama artis <span class="text-crimson-600">*</span>
+                          </span>
+                          <input
+                            type="text"
+                            class="field"
+                            [value]="lineupDraft().name"
+                            (input)="updateLineupDraft('name', $event)"
+                            (keydown.enter)="$event.preventDefault(); submitLineup()"
+                            placeholder="Contoh: Nadin Amizah"
+                            maxlength="120"
+                          />
+                        </label>
+                        <label class="block">
+                          <span class="field-label">URL gambar</span>
+                          <input
+                            type="url"
+                            class="field"
+                            [value]="lineupDraft().photo_url"
+                            (input)="updateLineupDraft('photo_url', $event)"
+                            (keydown.enter)="$event.preventDefault(); submitLineup()"
+                            placeholder="https://contoh.com/artis.jpg"
+                          />
+                        </label>
+                      </div>
+                      @if (lineupError(); as message) {
+                        <p class="field-error">{{ message }}</p>
+                      }
+                      <div class="mt-3 flex flex-wrap justify-end gap-2">
+                        <button type="button" class="btn-quiet" (click)="cancelEditLineup()">
+                          Batal
+                        </button>
+                        <button type="button" class="btn-primary" (click)="submitLineup()">
+                          Simpan perubahan
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="rounded-xl border border-slate-200 p-4">
+                      <div class="flex flex-wrap gap-2" role="group" aria-label="Cara menambah artis">
+                        <button
+                          type="button"
+                          class="min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors"
+                          [class]="
+                            lineupMode() === 'catalog'
+                              ? 'border-mint-700 bg-mint-50 text-mint-800'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          "
+                          (click)="setLineupMode('catalog')"
+                        >
+                          Pilih dari Fayrly
+                        </button>
+                        <button
+                          type="button"
+                          class="min-h-10 rounded-lg border px-3 text-sm font-medium transition-colors"
+                          [class]="
+                            lineupMode() === 'custom'
+                              ? 'border-mint-700 bg-mint-50 text-mint-800'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          "
+                          (click)="setLineupMode('custom')"
+                        >
+                          Artis baru
+                        </button>
+                      </div>
+
+                      @if (lineupMode() === 'catalog') {
+                        <div class="mt-3">
+                          @if (catalogError(); as message) {
+                            <p class="field-error">{{ message }}</p>
+                          } @else if (catalogArtists().length === 0) {
+                            <p class="text-sm text-slate-500">
+                              Belum ada artis terdaftar di Fayrly. Tambahkan sebagai artis baru.
+                            </p>
+                          } @else {
+                            <label class="block">
+                              <span class="field-label">
+                                Artis terdaftar <span class="text-crimson-600">*</span>
+                              </span>
+                              <select
+                                class="field"
+                                [value]="selectedCatalogId()"
+                                (change)="selectCatalogArtist($event)"
+                              >
+                                <option value="">Pilih artis</option>
+                                @for (artist of catalogArtists(); track artist.id) {
+                                  <option [value]="artist.id">{{ artist.name }}</option>
+                                }
+                              </select>
+                            </label>
+                            @if (selectedCatalog(); as catalogArtist) {
+                              <div
+                                class="mt-3 flex items-center gap-3 rounded-xl border border-slate-100 p-3"
+                              >
+                                @if (catalogArtist.photo_url) {
+                                  <img
+                                    [src]="catalogArtist.photo_url"
+                                    [alt]="'Foto ' + catalogArtist.name"
+                                    class="h-12 w-12 shrink-0 rounded-full object-cover"
+                                  />
+                                } @else {
+                                  <span
+                                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint-50 text-mint-700"
+                                  >
+                                    <lucide-icon name="music" class="h-5 w-5" aria-hidden="true" />
+                                  </span>
+                                }
+                                <p class="text-sm font-medium text-slate-900">
+                                  {{ catalogArtist.name }}
+                                </p>
+                              </div>
+                            }
+                          }
+                        </div>
+                      } @else {
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                          <label class="block">
+                            <span class="field-label">
+                              Nama artis <span class="text-crimson-600">*</span>
+                            </span>
+                            <input
+                              type="text"
+                              class="field"
+                              [value]="lineupDraft().name"
+                              (input)="updateLineupDraft('name', $event)"
+                              (keydown.enter)="$event.preventDefault(); submitLineup()"
+                              placeholder="Contoh: Nadin Amizah"
+                              maxlength="120"
+                            />
+                          </label>
+                          <label class="block">
+                            <span class="field-label">URL gambar</span>
+                            <input
+                              type="url"
+                              class="field"
+                              [value]="lineupDraft().photo_url"
+                              (input)="updateLineupDraft('photo_url', $event)"
+                              (keydown.enter)="$event.preventDefault(); submitLineup()"
+                              placeholder="https://contoh.com/artis.jpg"
+                            />
+                            <span class="field-hint">Opsional. Gunakan URL gambar publik.</span>
+                          </label>
+                        </div>
+                      }
+
+                      @if (lineupError(); as message) {
+                        <p class="field-error">{{ message }}</p>
+                      }
+                      <div class="mt-3 flex justify-end">
+                        <button type="button" class="btn-secondary" (click)="submitLineup()">
+                          <lucide-icon name="plus" class="h-4 w-4" aria-hidden="true" />
+                          Tambah ke lineup
+                        </button>
+                      </div>
+                    </div>
+                  }
+
+                  @if (lineup().length === 0) {
+                    <p
+                      class="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500"
+                    >
+                      Belum ada artis di lineup. Kamu bisa menambahkan artis nanti.
+                    </p>
+                  } @else {
+                    <ul class="space-y-2">
+                      @for (item of lineup(); track item.key) {
+                        <li
+                          class="flex items-center gap-3 rounded-xl border border-slate-100 p-3"
+                        >
+                          @if (item.photo_url) {
+                            <img
+                              [src]="item.photo_url"
+                              [alt]="'Foto ' + item.name"
+                              class="h-12 w-12 shrink-0 rounded-full object-cover"
+                            />
+                          } @else {
+                            <span
+                              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint-50 text-mint-700"
+                            >
+                              <lucide-icon name="music" class="h-5 w-5" aria-hidden="true" />
+                            </span>
+                          }
+                          <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium text-slate-900">
+                              {{ item.name }}
+                            </p>
+                            <p class="truncate text-xs text-slate-500">
+                              {{ item.catalog_artist_id ? 'Terdaftar di Fayrly' : 'Artis event' }}
+                            </p>
+                          </div>
+                          <div class="flex shrink-0 gap-0.5">
+                            <button
+                              type="button"
+                              class="icon-button h-9 w-9"
+                              [attr.aria-label]="'Ubah artis ' + item.name"
+                              (click)="startEditLineup(item)"
+                            >
+                              <lucide-icon name="pencil" class="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              class="icon-button h-9 w-9 text-crimson-700 hover:bg-crimson-50"
+                              [attr.aria-label]="'Hapus artis ' + item.name + ' dari lineup'"
+                              (click)="removeLineup(item)"
+                            >
+                              <lucide-icon name="trash-2" class="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+
+              @case (5) {
                 <div class="space-y-5">
                   @if (!formValid()) {
                     <div
@@ -499,6 +726,25 @@
                       {{ preview().capacity > 0 ? preview().capacity : 'belum ditentukan' }}
                     </p>
                   </section>
+
+                  <section class="border-t border-slate-100 pt-4">
+                    <div class="flex items-center justify-between gap-3">
+                      <h4 class="text-sm font-semibold text-slate-900">Artis</h4>
+                      <button type="button" class="btn-quiet text-xs" (click)="goToStep(4)">
+                        Ubah
+                      </button>
+                    </div>
+                    @if (lineup().length > 0) {
+                      <p class="mt-2 text-sm text-slate-700">
+                        {{ lineup().length }} artis:
+                        @for (item of lineup(); track item.key; let last = $last) {
+                          {{ item.name }}{{ last ? '' : ', ' }}
+                        }
+                      </p>
+                    } @else {
+                      <p class="mt-2 text-sm text-slate-500">Belum ada artis di lineup.</p>
+                    }
+                  </section>
                 </div>
               }
             }
@@ -540,7 +786,7 @@
                 Simpan draf
               </button>
 
-              @if (step() < 4) {
+              @if (step() < 5) {
                 <button type="button" class="btn-primary" (click)="nextStep()">
                   Lanjut
                   <lucide-icon name="arrow-right" class="h-4 w-4" aria-hidden="true" />
@@ -550,7 +796,7 @@
           </div>
         </div>
 
-        @if (step() === 4) {
+        @if (step() === 5) {
           <p class="text-xs leading-relaxed text-slate-500">
             Tombol Ajukan publikasi aktif setelah semua isian wajib valid. Event diterbitkan
             setelah admin menyetujuinya; draf tetap bisa disimpan lebih dulu.
@@ -602,6 +848,16 @@
                   aria-hidden="true"
                 />
                 <span class="text-slate-600">{{ preview().price }}</span>
+              </div>
+              <div class="flex gap-2">
+                <lucide-icon
+                  name="music"
+                  class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                  aria-hidden="true"
+                />
+                <span class="text-slate-600">
+                  {{ lineup().length > 0 ? lineup().length + ' artis' : 'Lineup belum diisi' }}
+                </span>
               </div>
             </dl>
             @if (preview().description) {

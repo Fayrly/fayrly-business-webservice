@@ -1,6 +1,6 @@
 # Fayrly Business
 
-Dashboard kerja untuk penyelenggara event: membuat event dan mengajukannya untuk disetujui admin, mengelola lineup artis, mengatur jenis dan kuota tiket, jadwal, harga tiket, ulasan, laporan, dan akun. Admin memakai dashboard yang sama untuk meninjau antrean persetujuan event. Terpisah dari `fayrly-webservice` (situs pembeli) dan hanya memakai API nyata dari gateway.
+Dashboard kerja untuk penyelenggara event: membuat event dan mengajukannya untuk disetujui admin, memilih artis terdaftar atau menambah artis baru di lineup, mengatur jenis dan kuota tiket, jadwal, harga tiket, ulasan, laporan, dan akun. Admin memakai dashboard yang sama untuk meninjau antrean persetujuan event dan mengelola daftar artis Fayrly. Terpisah dari `fayrly-webservice` (situs pembeli) dan hanya memakai API nyata dari gateway.
 
 ## Stack
 
@@ -48,9 +48,10 @@ docker compose down
 | `/lupa-password` | Lupa dan reset kata sandi lewat kode |
 | `/ringkasan` | Metrik event, hal yang perlu perhatian, jadwal terdekat, status, ulasan, donasi |
 | `/events` | Daftar event milik pengguna, filter status/pencarian, badge persetujuan, aksi ajukan publikasi/batalkan/hapus |
-| `/events/baru`, `/events/:id/ubah` | Form 4 langkah: Info dasar, Waktu & lokasi, Tiket, Tinjau; simpan draf atau ajukan publikasi ke admin |
-| `/events/:id` | Detail event, status dan persetujuan, lineup artis, jenis dan kuota tiket, peserta, ulasan, aksi pengelolaan |
+| `/events/baru`, `/events/:id/ubah` | Form 5 langkah: Info dasar, Waktu & lokasi, Tiket, Artis, Tinjau; artis bisa dipilih dari daftar Fayrly atau ditambah baru (nama + URL gambar), lalu simpan draf atau ajukan publikasi ke admin |
+| `/events/:id` | Detail event, status dan persetujuan, lineup artis (tambah/ubah/hapus), jenis dan kuota tiket, peserta, ulasan, aksi pengelolaan |
 | `/persetujuan` | Antrean persetujuan event (butuh izin `event:approve`): setujui dan terbitkan atau tolak dengan catatan |
+| `/artis` | Daftar artis Fayrly untuk admin (butuh izin `artist:write`): tambah, ubah, hapus nama dan URL gambar |
 | `/jadwal` | Agenda per bulan (WIB), tab Mendatang / Sudah lewat / Semua |
 | `/harga` | Ringkasan harga tiket per event + pintasan ke langkah Tiket |
 | `/ulasan` | Ulasan peserta per event dengan pagination |
@@ -58,11 +59,12 @@ docker compose down
 | `/akun` | Profil, daftar izin, ubah kata sandi, keluar |
 | `/tanpa-akses` | Halaman untuk akun tanpa izin penyelenggara |
 
-Semua rute selain auth dijaga `authGuard` + `organizerGuard`; rute tertentu memakai `permissionGuard` (misal `report:read`, `event:read`, `event:approve`). Form event memakai `unsavedChangesGuard`.
+Semua rute selain auth dijaga `authGuard` + `organizerGuard`; rute tertentu memakai `permissionGuard` (misal `report:read`, `event:read`, `event:approve`, `artist:write`). Form event memakai `unsavedChangesGuard`.
 
 ## Alur persetujuan dan kepemilikan
 
-- Peran `organizer` memiliki `event:read`, `event:write`, `event:delete`, `report:read`, `report:write`. Organizer tidak bisa menerbitkan event langsung.
+- Peran `organizer` memiliki `event:read`, `event:write`, `event:delete`, `report:read`, `report:write`. Organizer tidak bisa menerbitkan event langsung dan tidak bisa mengelola daftar artis Fayrly.
+- Admin dengan izin `artist:write` mengelola daftar artis Fayrly (`/artis`). Organizer hanya bisa membaca daftar itu untuk dipilih di lineup, atau menambah artis khusus event (nama + URL gambar).
 - Organizer membuat event sebagai draf, lalu memanggil `POST /api/v1/events/:id/submit`. Status persetujuan menjadi `pending` dan event terkunci dari perubahan.
 - Admin dengan izin `event:approve` memakai `POST /api/v1/events/:id/approval` dengan `decision` `approved` atau `rejected`. Persetujuan langsung menerbitkan event; penolakan wajib memakai `notes` dan event tetap draf.
 - Hanya pemilik event atau pemegang `event:approve` yang boleh mengubah, menghapus, mengajukan, dan mengelola artis atau tiket. Pengguna lain mendapat 403.
@@ -88,9 +90,13 @@ Event:
 - `POST /api/v1/events/:id/submit` (ajukan persetujuan)
 - `GET /api/v1/events/approvals?page&page_size` (antrean admin, butuh `event:approve`)
 - `POST /api/v1/events/:id/approval` (`approved`/`rejected` + `notes`)
+- `GET /api/v1/artists?q` (daftar artis Fayrly)
+- `POST /api/v1/artists` (butuh `artist:write`)
+- `PATCH /api/v1/artists/:artist_id` (butuh `artist:write`)
+- `DELETE /api/v1/artists/:artist_id` (butuh `artist:write`)
 - `GET /api/v1/events/:id/artists`
-- `POST /api/v1/events/:id/artists`
-- `PATCH /api/v1/events/:id/artists/:artist_id`
+- `POST /api/v1/events/:id/artists` (`artist_id` dari daftar atau `name` + `photo_url`)
+- `PATCH /api/v1/events/:id/artists/:artist_id` (`name`, `photo_url`)
 - `DELETE /api/v1/events/:id/artists/:artist_id`
 - `GET /api/v1/events/:id/ticket-types`
 - `POST /api/v1/events/:id/ticket-types`
@@ -118,7 +124,7 @@ src/app/
     models/     tipe API (event, report, review, auth, pagination)
     util/       format id-ID/WIB, error message
   layout/       sidebar + topbar
-  features/     overview, events, event-form, event-detail, approvals,
+  features/     overview, events, event-form, event-detail, approvals, artists,
                 schedule, pricing, reviews, reports, account, login,
                 forgot-password, no-access
   shared/ui/    confirm-dialog, empty-state, error-state, status-badge

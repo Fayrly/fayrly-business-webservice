@@ -13,7 +13,9 @@ import { map, of, switchMap } from 'rxjs';
 import { EventService } from '../../core/api/event.service';
 import { HasUnsavedChanges } from '../../core/auth/unsaved-changes.guard';
 import {
+  CatalogArtist,
   Event,
+  EventArtistInput,
   EventPayload,
   EventType,
   EVENT_TYPE_LABEL,
@@ -29,13 +31,14 @@ import {
 import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { StatusBadge } from '../../shared/ui/status-badge/status-badge';
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3 | 4 | 5;
 
 const STEP_TITLES: { step: Step; label: string }[] = [
   { step: 1, label: 'Info dasar' },
   { step: 2, label: 'Waktu & lokasi' },
   { step: 3, label: 'Tiket' },
-  { step: 4, label: 'Tinjau' },
+  { step: 4, label: 'Artis' },
+  { step: 5, label: 'Tinjau' },
 ];
 
 const STEP_FIELDS: Record<Step, string[]> = {
@@ -43,7 +46,16 @@ const STEP_FIELDS: Record<Step, string[]> = {
   2: ['starts_at', 'ends_at', 'venue_name', 'venue_address', 'city', 'country'],
   3: ['capacity', 'price_min', 'price_max', 'currency', 'beneficiary', 'donation_target'],
   4: [],
+  5: [],
 };
+
+interface LineupItem {
+  key: string;
+  id?: string;
+  catalog_artist_id?: string | null;
+  name: string;
+  photo_url: string;
+}
 
 @Component({
   selector: 'app-event-form',
@@ -60,16 +72,31 @@ export class EventFormPage implements HasUnsavedChanges {
   protected readonly steps = STEP_TITLES;
   protected readonly typeOptions = Object.entries(EVENT_TYPE_LABEL) as [EventType, string][];
 
-  protected readonly editingId = this.route.snapshot.paramMap.get('id');
-  protected readonly isNew = !this.editingId;
+  protected readonly editingId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+  protected readonly isNew = computed(() => !this.editingId());
   protected readonly step = signal<Step>(1);
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
-  protected readonly loading = signal(!this.isNew);
+  protected readonly loading = signal(!!this.editingId());
   protected readonly loadError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly event = signal<Event | null>(null);
   protected readonly saved = signal(false);
+
+  protected readonly catalogArtists = signal<CatalogArtist[]>([]);
+  protected readonly catalogError = signal<string | null>(null);
+  protected readonly lineup = signal<LineupItem[]>([]);
+  protected readonly lineupTouched = signal(false);
+  protected readonly lineupMode = signal<'catalog' | 'custom'>('catalog');
+  protected readonly selectedCatalogId = signal('');
+  protected readonly selectedCatalog = computed(
+    () => this.catalogArtists().find((artist) => artist.id === this.selectedCatalogId()) ?? null,
+  );
+  protected readonly lineupDraft = signal({ name: '', photo_url: '' });
+  protected readonly editingLineupKey = signal<string | null>(null);
+  protected readonly lineupError = signal<string | null>(null);
+  private lineupKeySeed = 0;
+
   protected readonly locked = computed(() => {
     const event = this.event();
     return !!event && (event.status === 'completed' || event.status === 'cancelled');
@@ -81,7 +108,7 @@ export class EventFormPage implements HasUnsavedChanges {
   });
   protected readonly canSubmit = computed(() => {
     const event = this.event();
-    if (this.isNew || !event) {
+    if (this.isNew() || !event) {
       return true;
     }
     return (
@@ -151,8 +178,10 @@ export class EventFormPage implements HasUnsavedChanges {
   });
 
   constructor() {
-    if (this.editingId) {
-      this.loadEvent(this.editingId);
+    this.loadCatalog();
+    const id = this.editingId();
+    if (id) {
+      this.loadEvent(id);
     }
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -161,15 +190,55 @@ export class EventFormPage implements HasUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty && !this.saved() && !this.locked() && !this.pendingApproval();
+    return (
+      (this.form.dirty || this.lineupTouched()) &&
+      !this.saved() &&
+      !this.locked() &&
+      !this.pendingApproval()
+    );
+  }
+
+  protected loadCatalog(): void {
+    this.catalogError.set(null);
+    this.eventsApi.listCatalogArtists().subscribe({
+      next: (artists) => {
+        this.catalogArtists.set(artists);
+        if (artists.length === 0) {
+          this.lineupMode.set('custom');
+        }
+      },
+      error: (error: unknown) => {
+        this.catalogError.set(errorMessage(error));
+      },
+    });
   }
 
   protected loadEvent(id: string): void {
     this.loading.set(true);
     this.loadError.set(null);
-    this.eventsApi.get(id).subscribe({
-      next: ({ data }) => {
+    this.eventsApi
+      .get(id)
+      .pipe(
+        switchMap(({ data }) =>
+          this.eventsApi.listArtists(data.id).pipe(map((artists) => ({ data, artists }))),
+        ),
+      )
+      .subscribe({
+      next: ({ data, artists }) => {
         this.event.set(data);
+        const items: LineupItem[] = artists.map((artist) => ({
+          key: artist.id,
+          id: artist.id,
+          catalog_artist_id: artist.catalog_artist_id ?? null,
+          name: artist.name,
+          photo_url: artist.photo_url,
+        }));
+        this.lineup.set(items);
+        this.lineupTouched.set(false);
+        this.lineupDraft.set({ name: '', photo_url: '' });
+        this.lineupError.set(null);
+        this.editingLineupKey.set(null);
+        this.selectedCatalogId.set('');
         this.form.patchValue({
           title: data.title,
           type: data.type,
@@ -193,9 +262,8 @@ export class EventFormPage implements HasUnsavedChanges {
           donation_target: data.donation_target ?? 0,
         });
         this.form.markAsPristine();
-        this.saved.set(true);
         const requestedStep = Number(this.route.snapshot.queryParamMap.get('step'));
-        if (requestedStep >= 1 && requestedStep <= 4) {
+        if (requestedStep >= 1 && requestedStep <= 5) {
           this.step.set(requestedStep as Step);
         }
         this.loading.set(false);
@@ -205,6 +273,131 @@ export class EventFormPage implements HasUnsavedChanges {
         this.loading.set(false);
       },
     });
+  }
+
+  protected setLineupMode(mode: 'catalog' | 'custom'): void {
+    this.lineupMode.set(mode);
+    this.lineupError.set(null);
+  }
+
+  protected selectCatalogArtist(input: globalThis.Event): void {
+    this.selectedCatalogId.set((input.target as HTMLSelectElement).value);
+    this.lineupError.set(null);
+  }
+
+  protected updateLineupDraft(field: 'name' | 'photo_url', input: globalThis.Event): void {
+    this.lineupDraft.update((draft) => ({
+      ...draft,
+      [field]: (input.target as HTMLInputElement).value,
+    }));
+    this.lineupError.set(null);
+  }
+
+  protected submitLineup(): void {
+    if (this.editingLineupKey()) {
+      this.saveLineupEdit();
+    } else if (this.lineupMode() === 'catalog') {
+      this.addCatalogLineup();
+    } else {
+      this.addCustomLineup();
+    }
+  }
+
+  protected startEditLineup(item: LineupItem): void {
+    this.editingLineupKey.set(item.key);
+    this.lineupDraft.set({ name: item.name, photo_url: item.photo_url });
+    this.lineupError.set(null);
+  }
+
+  protected cancelEditLineup(): void {
+    this.editingLineupKey.set(null);
+    this.lineupDraft.set({ name: '', photo_url: '' });
+    this.lineupError.set(null);
+  }
+
+  protected removeLineup(item: LineupItem): void {
+    this.lineup.update((items) => items.filter((entry) => entry.key !== item.key));
+    if (this.editingLineupKey() === item.key) {
+      this.cancelEditLineup();
+    }
+    this.lineupTouched.set(true);
+  }
+
+  private addCatalogLineup(): void {
+    const catalogId = this.selectedCatalogId();
+    const catalogArtist = this.catalogArtists().find((artist) => artist.id === catalogId);
+    if (!catalogArtist) {
+      this.lineupError.set('Pilih artis dari daftar Fayrly atau tambah artis baru.');
+      return;
+    }
+    if (this.lineup().some((item) => item.name.toLowerCase() === catalogArtist.name.toLowerCase())) {
+      this.lineupError.set(`Artis “${catalogArtist.name}” sudah ada di lineup.`);
+      return;
+    }
+    this.lineup.update((items) => [
+      ...items,
+      {
+        key: `local-${++this.lineupKeySeed}`,
+        catalog_artist_id: catalogArtist.id,
+        name: catalogArtist.name,
+        photo_url: catalogArtist.photo_url,
+      },
+    ]);
+    this.selectedCatalogId.set('');
+    this.lineupError.set(null);
+    this.lineupTouched.set(true);
+  }
+
+  private addCustomLineup(): void {
+    const draft = this.lineupDraft();
+    const name = draft.name.trim();
+    const photoUrl = draft.photo_url.trim();
+    const error = validateArtistFields(name, photoUrl);
+    if (error) {
+      this.lineupError.set(error);
+      return;
+    }
+    if (this.lineup().some((item) => item.name.toLowerCase() === name.toLowerCase())) {
+      this.lineupError.set(`Artis “${name}” sudah ada di lineup.`);
+      return;
+    }
+    this.lineup.update((items) => [
+      ...items,
+      { key: `local-${++this.lineupKeySeed}`, name, photo_url: photoUrl },
+    ]);
+    this.lineupDraft.set({ name: '', photo_url: '' });
+    this.lineupError.set(null);
+    this.lineupTouched.set(true);
+  }
+
+  private saveLineupEdit(): void {
+    const key = this.editingLineupKey();
+    if (!key) {
+      return;
+    }
+    const draft = this.lineupDraft();
+    const name = draft.name.trim();
+    const photoUrl = draft.photo_url.trim();
+    const error = validateArtistFields(name, photoUrl);
+    if (error) {
+      this.lineupError.set(error);
+      return;
+    }
+    if (
+      this.lineup().some(
+        (item) => item.key !== key && item.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      this.lineupError.set(`Artis “${name}” sudah ada di lineup.`);
+      return;
+    }
+    this.lineup.update((items) =>
+      items.map((item) =>
+        item.key === key ? { ...item, name, photo_url: photoUrl } : item,
+      ),
+    );
+    this.cancelEditLineup();
+    this.lineupTouched.set(true);
   }
 
   protected goToStep(step: Step): void {
@@ -370,7 +563,7 @@ export class EventFormPage implements HasUnsavedChanges {
   }
 
   private jumpToFirstError(): void {
-    for (const step of [1, 2, 3, 4] as Step[]) {
+    for (const step of [1, 2, 3, 4, 5] as Step[]) {
       if (!this.validateStep(step)) {
         this.step.set(step);
         return;
@@ -393,8 +586,9 @@ export class EventFormPage implements HasUnsavedChanges {
 
     this.saving.set(true);
     const payload = this.buildPayload();
-    const request = this.editingId
-      ? this.eventsApi.update(this.editingId, payload)
+    const editingId = this.editingId();
+    const request = editingId
+      ? this.eventsApi.update(editingId, payload)
       : this.eventsApi.create(payload);
 
     request
@@ -414,6 +608,7 @@ export class EventFormPage implements HasUnsavedChanges {
         next: ({ event, submitted }) => {
           this.saving.set(false);
           this.saved.set(true);
+          this.lineupTouched.set(false);
           this.form.markAsPristine();
           this.router.navigate(['/events', event.id], {
             queryParams: { state: submitted ? 'submitted' : 'draft' },
@@ -449,6 +644,19 @@ export class EventFormPage implements HasUnsavedChanges {
       currency: value.currency.trim().toUpperCase() || 'IDR',
       beneficiary: value.beneficiary.trim(),
       donation_target: Number(value.donation_target) || 0,
+      artists: this.lineup().map((item) => {
+        if (item.id) {
+          const input: EventArtistInput = { name: item.name, photo_url: item.photo_url };
+          if (item.catalog_artist_id) {
+            input.artist_id = item.catalog_artist_id;
+          }
+          return input;
+        }
+        if (item.catalog_artist_id) {
+          return { artist_id: item.catalog_artist_id };
+        }
+        return { name: item.name, photo_url: item.photo_url };
+      }),
     };
   }
 
@@ -488,13 +696,26 @@ export class EventFormPage implements HasUnsavedChanges {
 }
 
 function stepFor(field: string): Step | null {
-  for (const step of [1, 2, 3, 4] as Step[]) {
+  for (const step of [1, 2, 3, 4, 5] as Step[]) {
     if (STEP_FIELDS[step].includes(field)) {
       return step;
     }
   }
   if (field === 'starts_at') {
     return 2;
+  }
+  return null;
+}
+
+function validateArtistFields(name: string, photoUrl: string): string | null {
+  if (!name) {
+    return 'Nama artis wajib diisi.';
+  }
+  if (name.length > 120) {
+    return 'Nama artis maksimal 120 karakter.';
+  }
+  if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) {
+    return 'Gunakan URL gambar yang lengkap, misalnya https://contoh.com/artis.jpg.';
   }
   return null;
 }

@@ -23,6 +23,12 @@ const NAV_ITEMS: NavItem[] = [
     permissions: [PERMISSIONS.eventApprove],
   },
   {
+    label: 'Artis',
+    href: '/artis',
+    icon: 'music',
+    permissions: [PERMISSIONS.artistWrite],
+  },
+  {
     label: 'Event Saya',
     href: '/events',
     icon: 'calendar-days',
