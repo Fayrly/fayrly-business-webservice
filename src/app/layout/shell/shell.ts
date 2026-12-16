@@ -8,7 +8,6 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/api/auth.service';
-import { isOrganizer } from '../../core/auth/permissions';
 import { Sidebar } from '../sidebar/sidebar';
 import { Topbar } from '../topbar/topbar';
 
@@ -39,14 +38,8 @@ export class Shell {
         this.updateTitle();
       });
 
-    this.auth.loadProfile().subscribe({
-      next: (user) => {
-        if (!isOrganizer(user) && this.router.url !== '/tanpa-akses') {
-          this.router.navigate(['/tanpa-akses']);
-        }
-      },
-      error: () => undefined,
-    });
+    // The signed-in user and permissions are cached from login and refreshed by
+    // the auth interceptor, so the shell does not call /auth/me on every load.
   }
 
   private updateTitle(): void {

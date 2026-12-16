@@ -29,6 +29,19 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric',
   timeZone: 'Asia/Jakarta',
 });
+const MONTH_KEY_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  timeZone: 'Asia/Jakarta',
+});
+const DAY_FORMAT = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  timeZone: 'Asia/Jakarta',
+});
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short',
+  timeZone: 'Asia/Jakarta',
+});
 
 @Component({
   selector: 'app-schedule',
@@ -160,17 +173,11 @@ export class SchedulePage {
   }
 
   protected dayOf(value: string): string {
-    return new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      timeZone: 'Asia/Jakarta',
-    }).format(new Date(value));
+    return DAY_FORMAT.format(new Date(value));
   }
 
   protected weekdayOf(value: string): string {
-    return new Intl.DateTimeFormat('id-ID', {
-      weekday: 'short',
-      timeZone: 'Asia/Jakarta',
-    }).format(new Date(value));
+    return WEEKDAY_FORMAT.format(new Date(value));
   }
 
   private monthLabel(value: string): string {
@@ -178,11 +185,7 @@ export class SchedulePage {
   }
 
   private monthKey(value: string): string {
-    return new Intl.DateTimeFormat('en-CA', {
-      year: 'numeric',
-      month: '2-digit',
-      timeZone: 'Asia/Jakarta',
-    }).format(new Date(value));
+    return MONTH_KEY_FORMAT.format(new Date(value));
   }
 
   protected readonly formatNumber = formatNumber;

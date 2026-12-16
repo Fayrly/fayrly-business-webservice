@@ -103,6 +103,7 @@ Event:
 - `POST /api/v1/events/:id/ticket-types`
 - `PATCH /api/v1/events/:id/ticket-types/:ticket_type_id` (ubah `capacity`)
 - `GET /api/v1/events/:id/reviews?page&page_size`
+- `GET /api/v1/events/reviews?mine=true&page&page_size` (ulasan terbaru dari event milik organizer)
 
 Laporan:
 - `GET /api/v1/reports?q&status&type&mine&page&page_size`

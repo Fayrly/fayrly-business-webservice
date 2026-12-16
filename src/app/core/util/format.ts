@@ -3,8 +3,32 @@ const TIME_ZONE = 'Asia/Jakarta';
 
 type Parts = Record<string, string>;
 
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+let relativeFormatter: Intl.RelativeTimeFormat | null = null;
+
+function dateFormatter(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = JSON.stringify(options);
+  let formatter = dateFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: TIME_ZONE });
+    dateFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+function numberFormatter(options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const key = JSON.stringify(options);
+  let formatter = numberFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(LOCALE, options);
+    numberFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 function partValues(date: Date, options: Intl.DateTimeFormatOptions): Parts {
-  return new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: TIME_ZONE })
+  return dateFormatter(options)
     .formatToParts(date)
     .reduce<Parts>((acc, part) => {
       if (part.type !== 'literal') {
@@ -28,33 +52,30 @@ export function formatEventDate(startsAt: string, endsAt?: string | null): strin
 }
 
 export function formatLongDate(startsAt: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return dateFormatter({
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: TIME_ZONE,
   }).format(new Date(startsAt));
 }
 
 export function formatShortDate(value: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return dateFormatter({
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-    timeZone: TIME_ZONE,
   }).format(new Date(value));
 }
 
 export function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return dateFormatter({
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZone: TIME_ZONE,
   }).format(new Date(value));
 }
 
@@ -119,7 +140,7 @@ export function formatMoney(value: number, currency = 'IDR'): string {
   if (value <= 0) {
     return 'Gratis';
   }
-  return new Intl.NumberFormat(LOCALE, {
+  return numberFormatter({
     style: 'currency',
     currency,
     maximumFractionDigits: 0,
@@ -140,7 +161,7 @@ export function formatPriceRange(min: number, max: number, currency = 'IDR'): st
 }
 
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat(LOCALE).format(value);
+  return numberFormatter().format(value);
 }
 
 export function formatRelativeTime(value: string): string {
@@ -155,15 +176,15 @@ export function formatRelativeTime(value: string): string {
     { amount: 12, unit: 'month' },
     { amount: Number.POSITIVE_INFINITY, unit: 'year' },
   ];
-  const formatter = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
+  relativeFormatter ??= new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
   let duration = diffMs / 1000;
   for (const division of divisions) {
     if (Math.abs(duration) < division.amount) {
-      return formatter.format(Math.round(duration), division.unit);
+      return relativeFormatter.format(Math.round(duration), division.unit);
     }
     duration /= division.amount;
   }
-  return formatter.format(Math.round(duration), 'year');
+  return relativeFormatter.format(Math.round(duration), 'year');
 }
 
 export function initials(name: string): string {
@@ -227,7 +248,7 @@ export function dateInputToIso(value: string): string | null {
 }
 
 export function formatBytes(value: number): string {
-  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(value);
+  return numberFormatter({ maximumFractionDigits: 0 }).format(value);
 }
 
 function decimal(value: number): string {

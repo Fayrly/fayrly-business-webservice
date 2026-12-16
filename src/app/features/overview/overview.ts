@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { forkJoin, map, of, switchMap } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
 import { AuthService } from '../../core/api/auth.service';
 import { EventService } from '../../core/api/event.service';
 import { ReportService } from '../../core/api/report.service';
@@ -89,6 +89,20 @@ interface DonutStat {
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const CURRENCY_FORMATTERS = new Map<string, Intl.NumberFormat>();
+
+function currencyFormatter(currency: string): Intl.NumberFormat {
+  let formatter = CURRENCY_FORMATTERS.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    });
+    CURRENCY_FORMATTERS.set(currency, formatter);
+  }
+  return formatter;
+}
 
 @Component({
   selector: 'app-overview',
@@ -335,64 +349,41 @@ export class OverviewPage {
     this.loading.set(true);
     this.error.set(null);
 
-    this.eventsApi
-      .listAllMine()
-      .pipe(
-        switchMap((events) => {
-          const candidates = [...events]
-            .filter((event) => event.review_count > 0)
-            .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
-            .slice(0, 5);
+    const events$ = this.eventsApi.listAllMine();
+    const reviews$ = this.reviewsApi.listMine(1, 5).pipe(
+      map((response) =>
+        [...response.data]
+          .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
+          .slice(0, 5),
+      ),
+    );
+    const reports$ = this.reportsApi.list({ pageSize: 5 }).pipe(
+      map((response) =>
+        [...response.data].sort(
+          (a, b) => +new Date(b.updated_at) - +new Date(a.updated_at),
+        ),
+      ),
+    );
+    const pendingReports$ = this.canApproveReports
+      ? this.reportsApi
+          .list({ status: 'submitted', pageSize: 1 })
+          .pipe(map((response) => response.pagination.total))
+      : of(0);
+    const pendingApprovals$ = this.canApproveEvents
+      ? this.eventsApi
+          .listApprovals(1, 1)
+          .pipe(map((response) => response.pagination.total))
+      : of(0);
 
-          const reviews$ = candidates.length
-            ? forkJoin(
-                candidates.map((event) =>
-                  this.reviewsApi
-                    .listForEvent(event.id, 1, 3)
-                    .pipe(map((response) => response.data)),
-                ),
-              ).pipe(
-                map((groups) =>
-                  groups
-                    .flat()
-                    .sort(
-                      (a, b) => +new Date(b.created_at) - +new Date(a.created_at),
-                    )
-                    .slice(0, 5),
-                ),
-              )
-            : of([] as Review[]);
-
-          const reports$ = this.reportsApi.list({ pageSize: 5 }).pipe(
-            map((response) =>
-              [...response.data].sort(
-                (a, b) => +new Date(b.updated_at) - +new Date(a.updated_at),
-              ),
-            ),
-          );
-
-          const pendingReports$ = this.canApproveReports
-            ? this.reportsApi
-                .list({ status: 'submitted', pageSize: 1 })
-                .pipe(map((response) => response.pagination.total))
-            : of(0);
-
-          const pendingApprovals$ = this.canApproveEvents
-            ? this.eventsApi
-                .listApprovals(1, 1)
-                .pipe(map((response) => response.pagination.total))
-            : of(0);
-
-          return forkJoin({
-            events: of(events),
-            reviews: reviews$,
-            reports: reports$,
-            pendingReports: pendingReports$,
-            pendingApprovals: pendingApprovals$,
-          });
-        }),
-      )
-      .subscribe({
+    // Every request is independent, so the dashboard renders in one round trip
+    // instead of waiting for the event list before loading reviews and reports.
+    forkJoin({
+      events: events$,
+      reviews: reviews$,
+      reports: reports$,
+      pendingReports: pendingReports$,
+      pendingApprovals: pendingApprovals$,
+    }).subscribe({
         next: ({ events, reviews, reports, pendingReports, pendingApprovals }) => {
           const now = Date.now();
           const counts = events.reduce<StatusCounts>(
@@ -546,11 +537,7 @@ export class OverviewPage {
   }
 
   private currencyLabel(value: number, currency: string): string {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
+    return currencyFormatter(currency).format(value);
   }
 
   protected readonly formatEventDate = formatEventDate;
