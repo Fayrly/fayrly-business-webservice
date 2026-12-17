@@ -4,10 +4,10 @@
 >
   <a
     routerLink="/ringkasan"
-    class="flex h-11 w-11 items-center justify-center rounded-xl bg-mint-700 text-lg font-semibold text-white shadow-card transition-colors hover:bg-mint-800"
+    class="flex h-11 w-11 items-center justify-center rounded-xl transition-opacity hover:opacity-80"
     aria-label="Fayrly Penyelenggara"
   >
-    F
+    <img src="/logo-mark.png" alt="" width="44" height="32" class="h-8 w-11 object-contain" />
   </a>
 
   <nav class="mt-8 flex flex-1 flex-col items-center gap-1.5" aria-label="Menu">
@@ -51,11 +51,14 @@
   >
     <div class="flex h-16 items-center justify-between border-b border-slate-100 px-4">
       <a routerLink="/ringkasan" class="flex items-center gap-3" (click)="closeMobile.emit()">
-        <span
-          class="flex h-9 w-9 items-center justify-center rounded-lg bg-mint-700 text-base font-semibold text-white"
+        <img
+          src="/logo-mark.png"
+          alt=""
+          width="40"
+          height="28"
+          class="h-7 w-10 shrink-0 object-contain"
           aria-hidden="true"
-          >F</span
-        >
+        />
         <span>
           <span class="block text-sm font-semibold leading-tight text-slate-900">Fayrly</span>
           <span class="block text-xs leading-tight text-slate-500">Penyelenggara</span>
